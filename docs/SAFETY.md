@@ -1,6 +1,6 @@
 # Safety
 
-What the engine guarantees today, with the code that enforces each point. Items marked **Not implemented** are blueprint rules that the Week 2 code does not yet enforce.
+What the engine guarantees today, with the code that enforces each point. Items marked **Not implemented** are blueprint rules that the current code does not yet enforce.
 
 ## Guarantees
 
@@ -18,8 +18,12 @@ What the engine guarantees today, with the code that enforces each point. Items 
 | Row deletes above 30% need confirmation | `preview` sets `needs_confirm`; `apply_plan` and `apply_auto_clean` raise `LargeDeleteError` (nothing committed) unless `confirm_large_delete=True`. Limit is `max_delete_ratio` in `config/autoclean.yaml` (0 < value ≤ 1). Counts only in the message. `run_plan` on its own does not check (it returns a result, it does not commit). | `core/engine.py`, `core/report.py`, `config/autoclean.yaml` (tests: `tests/test_delete_gate.py`) |
 | Undo for applied changes | `apply_plan` pushes the previous state to `History` (in memory, last 20 states) | `core/engine.py`, `core/history.py` |
 | No network access | AST scan of `core/`, `app/` and `streamlit_app.py` finds no network, process, or `os.system`-style imports or calls; only `pandas`, `numpy`, `openpyxl`, `yaml`, `streamlit` are allowed as third-party imports. A full pipeline run with sockets blocked passes. | `scripts/verify_offline.py`, `tests/test_offline.py` |
-| No telemetry | No telemetry code in `core/` or `ops/` | grep, verified for Week 2 |
+| No telemetry | No telemetry code in `core/` or `ops/`; `.streamlit/config.toml` sets `gatherUsageStats = false` | grep, `.streamlit/config.toml` |
 | No eval or exec | AST scan rejects `eval`, `exec`, `compile` and `__import__` calls in `core/`, `app/` and `streamlit_app.py` | `scripts/verify_offline.py`, `tests/test_offline.py` |
+| Container runs as non-root | `Dockerfile` creates `appuser` (uid 10001) and switches to it | `Dockerfile`; checked with `docker run` (uid 10001) |
+| Container port is local only | Compose publishes `127.0.0.1:8501:8501`; `scripts/run_local.ps1` binds `127.0.0.1` | `docker-compose.yml`, `scripts/run_local.ps1` |
+| App runs with no network | Image run with `--network none` answers the health check and the offline check passes | checked with `docker run --network none` (Part E) |
+| Offline check and tests run in CI | `.github/workflows/ci.yml` runs `verify_offline.py` and pytest with coverage gate 90 (core + app); docker job runs the tests inside the image | `.github/workflows/ci.yml` |
 
 ## What is written to disk
 

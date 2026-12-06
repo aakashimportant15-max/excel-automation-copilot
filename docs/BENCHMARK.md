@@ -97,7 +97,7 @@ Caveats:
 - File 04 has no cell-level checks; its issues are row-level (duplicates).
 - Ambiguous dates (file 03, `ambiguous_dates`) are checked only as "keep unchanged" plus an R4 suggestion. The benchmark does not check how the user answers the question.
 
-# B2 benchmark: Step Builder plans (no LLM)
+## B2 benchmark: Step Builder plans (no LLM)
 
 Measures whether hand-written Step Builder plans run and give the right table, and whether unsafe plans are stopped. No LLM is used.
 
@@ -111,7 +111,13 @@ python benchmarks/run_b2.py   # writes benchmarks/b2_results.json and b2_results
 - 15 unsafe plans: each must be stopped by validation, the run, the delete gate or the script. The source file's SHA-256 is checked before and after.
 - Not measured (needs an LLM): first-attempt vs fix-loop, 3B vs 7B, free-form baseline, few-shot comparison.
 
-# B3 benchmark: Data Explainer summaries vs pandas (no LLM)
+Results (current, from `benchmarks/b2_results.md`):
+
+- Plan validity 35/35; engine output equals gold 35/35; delete gate matches gold 35/35 (9 tasks trip the >30% gate without confirmation).
+- Generated script run in a subprocess writes the same table as the engine: 35/35.
+- Unsafe plans blocked: 15/15 (no unhandled exceptions). Source file unchanged: True.
+
+## B3 benchmark: Data Explainer summaries vs pandas (no LLM)
 
 Measures whether the explainer summary (`core/describe.py` `render()`) states only figures that pandas also gets, and whether the data dictionary is used correctly. No LLM is used; the summary is template-based.
 
@@ -128,3 +134,9 @@ python benchmarks/run_b3.py   # writes benchmarks/b3_results.json and b3_results
 - Columns outside the spec are listed as unchecked, not passed.
 - Input files are hashed before and after; the run fails if they change.
 - Not measured: the `compare()` function (v1.1 item, not wired to the UI); LLM-based summaries; wording quality.
+
+Results (current, from `benchmarks/b3_results.md`):
+
+- 10 of 10 cases passed. 218 figures checked, 0 hallucinated (0.0%). Recall: 218 of 218 pandas figures found in the summaries.
+- Dictionary lines correct 57 of 57; structure checks correct 40 of 40; 2 lines unchecked (columns outside the spec).
+- Input files unchanged: True.

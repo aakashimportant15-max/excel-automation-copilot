@@ -1,20 +1,20 @@
 # Excel Automation Copilot
 
-Offline tool for cleaning and transforming Excel and CSV files. No LLM, no network access, no telemetry. Week 3 status: the engine (Weeks 1–2) is complete, and the Streamlit UI has seven pages on top of `core/`. Auto Clean is verified on a 10-file benchmark (see [docs/BENCHMARK.md](docs/BENCHMARK.md)).
+Offline tool for cleaning and transforming Excel and CSV files. No LLM, no network access, no telemetry. Week 4 status: the engine (Weeks 1–2), the Streamlit UI (Week 3), and packaging, benchmarks, and the offline proof (Week 4) are complete. Results are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ## What works now
 
-- **Read**: CSV and XLSX; UTF-8 (with BOM) then Latin-1 fallback; header row detection; merged Excel cells unmerged; 200,000-row cap. Blank rows and columns are removed by Auto Clean, not on read.
-- **Auto Clean**: safe steps S1–S8 run on a copy; risky steps R1–R6 are suggestions only. See [docs/AUTOCLEAN.md](docs/AUTOCLEAN.md).
+- **Read**: CSV and XLSX; UTF-8 (with BOM) then Latin-1 fallback; header row detection; merged Excel cells unmerged; 200,000-row cap. Blank rows and columns are removed by Auto Clean, not on read. Password-protected files are refused with a clear message.
+- **Auto Clean**: safe steps S1–S8 run on a copy; risky steps R1–R6 are suggestions only and are never applied. See [docs/AUTOCLEAN.md](docs/AUTOCLEAN.md).
 - **Plans**: 16 operations (filter, sort, merge, group summary, date parsing, type change, and more) with validation, preview, apply, and undo. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - **Explain and script**: plans are explained in plain sentences, and a standalone Python script can be generated for a plan. Script generation uses fixed templates only; plan text is never run as code.
 - **Data dictionary**: optional `meaning`, `unit` and `notes` per column; the describe summary reads from it. All numbers come from pandas, never from text generation.
-- **Saved workflows**: a cleaning recipe plus custom steps and dictionary, saved as JSON in `workflows/` (ignored by git, because it holds personal data).
+- **Saved workflows**: a cleaning recipe plus custom steps and dictionary, saved as JSON in `workflows/` (ignored by git, because it holds personal data). Workflows cannot use `merge` yet.
 - **Safety rules**: see [docs/SAFETY.md](docs/SAFETY.md). Row deletes above 30% need confirmation (`max_delete_ratio`).
 
 ## Setup
 
-Python 3.13 with the packages in `requirements.txt`:
+Python 3.13 (the version the project is tested on) with the packages in `requirements.txt`:
 
 ```
 pip install -r requirements.txt
@@ -22,21 +22,37 @@ pip install -r requirements.txt
 
 ## Run the app
 
+Local, on Windows (creates `.venv` on first run, then starts Streamlit on 127.0.0.1):
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\run_local.ps1 [-Port 8501]
+```
+
+Or directly:
+
 ```
 streamlit run streamlit_app.py
 ```
 
+Docker (app only; bound to 127.0.0.1 on the host):
+
+```
+docker compose up --build
+```
+
+Then open http://127.0.0.1:8501. Saved workflows are kept in `./workflows` on the host. The image runs as a non-root user and has a health check on `/_stcore/health`.
+
 Pages (in order):
 
 1. **Upload**: load a CSV or XLSX file. The original is never changed.
-2. **Setup**: enter a workflow name, choose Auto Clean ON or OFF, pick Safe or Standard mode, and optionally add a purpose and notes. Or run a saved workflow on this file. Saved workflows are checked against the file's columns before any step runs.
+2. **Setup**: enter a workflow name, choose Auto Clean ON or OFF, pick Safe or Standard mode, and optionally add a purpose and notes (the purpose and notes are not saved yet). Or run a saved workflow on this file. Saved workflows are checked against the file's columns before any step runs.
 3. **Cleaning report**: what Auto Clean changed, what it only suggests (risky items are never applied), and the rename map.
 4. **Step Builder**: add steps one at a time and see the generated plan.
 5. **Preview and approve**: preview the plan, then approve it. Deleting more than 30% of rows needs a checkbox. Approving runs on a copy and can be undone.
-6. **Summary & script**: plain-language summary, data dictionary, and the generated Python script. Exports write a new `.xlsx` file in a temp folder.
-7. **Workflows & history**: saved workflows with their explanations, and the steps approved in this session.
+6. **Summary & script**: plain-language summary, data dictionary, and the generated Python script.
+7. **Workflows & history**: saved workflows with their explanations (read-only), and the steps approved in this session.
 
-The top bar on every page shows status chips, Undo, and Excel export.
+The top bar on every page shows status chips, Undo, and the Excel export. The export is built in a temporary folder and offered as a download; the source file is not changed.
 
 The UI calls only `core/`. Logs contain counts and column names, never cell values. The app writes no telemetry (`.streamlit/config.toml` sets `gatherUsageStats = false`).
 
@@ -45,29 +61,46 @@ The UI calls only `core/`. Logs contain counts and column names, never cell valu
 ```python
 from core.io import read_table
 from core.autoclean import auto_clean
-from core.engine import preview, apply_plan
+from core.engine import preview, apply_plan, LargeDeleteError
 
 df = read_table("benchmarks/autoclean_files/01_customers_basic.csv")
 clean, report = auto_clean(df)          # safe steps, on a copy
-print(report.rows_before, report.rows_after)
+print(report.rows_before, report.rows_after)   # 35 30
 
 plan = [{"op": "filter_rows", "column": "city", "operator": "==", "value": "Pune"}]
 p = preview(clean, plan)                # never changes clean
 if p.ok:
-    # Raises LargeDeleteError when the step removes more than 30% of rows.
-    # Pass confirm_large_delete=True only after the user has agreed to that.
-    result, outputs = apply_plan(clean, plan)
+    try:
+        result, outputs = apply_plan(clean, plan)
+    except LargeDeleteError as exc:     # "removes 26 of 30 rows (86.7%) ... Confirm before applying."
+        # Nothing was applied. Confirm only after the user has agreed.
+        result, outputs = apply_plan(clean, plan, confirm_large_delete=True)
 ```
 
-## Tests and benchmark
+## Tests and benchmarks
 
 ```
-python -m pytest -q                              # 477 passed, 2 skipped
-python -m pytest --cov=core --cov=app            # core + app coverage 92%; core alone 96%
-python benchmarks/run_benchmark.py               # rewrites benchmarks/results.md and results.json
+python -m pytest -q                              # 504 passed, 2 skipped
+python -m pytest --cov=core --cov=app            # combined coverage 93%; core alone 96%
+python scripts/verify_offline.py                 # offline check: PASS
+python benchmarks/run_benchmark.py               # B1: rewrites benchmarks/results.md and results.json
+python benchmarks/run_b2.py                      # B2: rewrites benchmarks/b2_results.*
+python benchmarks/run_b3.py                      # B3: rewrites benchmarks/b3_results.*
 ```
 
-The 2 skipped tests check that an operation with no column arguments is rejected; they are skipped by design. The app tests use Streamlit's `AppTest` and write only to temp folders, never to `workflows/`.
+The 2 skipped tests are the "missing column" check for `auto_clean` and `describe_data`, which take no column arguments. The app tests use Streamlit's `AppTest` and write only to temp folders, never to `workflows/`.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the tests with a coverage gate of 90% (core + app) and the offline check on Python 3.13. A second job builds the Docker image and runs the tests inside it.
+
+### Benchmark headlines
+
+| Benchmark | Result |
+|---|---|
+| B1 Auto Clean, 10 messy files | False change rate 0 of 1009 cells (0.0%); protected-column changes 0; injected fixes found 453 of 453; fix issues 37 of 37 |
+| B2 plan validity and execution, 35 tasks | Valid 35/35; engine matches gold 35/35; script matches engine 35/35; unsafe plans blocked 15/15 |
+| B3 summary checks, 10 cases | Figures checked 218, hallucinated 0; dictionary lines correct 57/57; structure checks 40/40 |
+
+The benchmarks use synthetic files and hand-derived gold results. LLM metrics (first-attempt rate, fix loop, model size comparison) are not measured because no LLM is part of this build. Ollama is skipped by default and is not in `requirements.txt`.
 
 ## Layout
 
@@ -79,9 +112,11 @@ The 2 skipped tests check that an operation with no column arguments is rejected
 | `streamlit_app.py` | Streamlit entry point |
 | `config/autoclean.yaml` | Auto Clean settings (defaults used if missing) |
 | `tests/` | Pytest suite |
-| `benchmarks/` | Benchmark generator, runner, inputs, gold files, and results |
-| `scripts/make_messy_files.py` | Makes the messy sample files in `data/messy/` |
-| `docs/` | Operations, Auto Clean, benchmark, and safety docs |
+| `benchmarks/` | B1, B2, B3 generators, runners, inputs, gold files, and results |
+| `scripts/` | `run_local.ps1` (local run), `verify_offline.py` (offline check), `make_messy_files.py` (sample files in `data/messy/`) |
+| `docs/` | Operations, Auto Clean, benchmark, safety, and UI audit docs |
+| `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Container build and run |
+| `.github/workflows/ci.yml` | CI: tests, offline check, Docker build |
 | `.streamlit/config.toml` | Streamlit settings (usage stats off) |
 
 ## Known limitations
@@ -91,4 +126,10 @@ The 2 skipped tests check that an operation with no column arguments is rejected
 - Auto Clean does not remove a TOTAL row; use `filter_rows` for that.
 - Column names are cleaned to snake_case before later steps, so plans must use the new names.
 - Workflows cannot use `merge` yet, because the lookup table is not stored with the workflow.
-- Excel Mode, folder watching, and fuzzy matching are outside the MVP.
+- Undo history is in memory only (last 20 states) and is lost when the app restarts.
+- A generated script embeds the absolute project path (`PROJECT_ROOT`) from the time it was generated, and imports `core/`. It runs only where that folder exists. Lookup files for `merge` are read as given, without Auto Clean.
+- `describe_data` produces no code in the generated script.
+- `compare()` (period-to-period comparison) is in `core/describe.py` but not in the UI; it is a v1.1 item.
+- Only Python 3.13 is tested.
+- Not in this build: LLM plan generation, Ollama, Excel Mode, folder watching, rapidfuzz, xlwings, and network features.
+- The blueprint's quality tools (ruff, black, pre-commit) are not installed or configured.
