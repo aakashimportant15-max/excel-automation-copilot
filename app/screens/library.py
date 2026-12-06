@@ -1,4 +1,4 @@
-"""Page 6: saved workflows (read-only) and the steps approved in this session.
+"""Page 7: saved workflows (read-only) and the steps approved in this session.
 
 Explanations come from core/explain.py. Workflow files are only read here, never changed.
 """
@@ -13,7 +13,7 @@ from core.workflows import WorkflowError, list_workflows, load_workflow
 
 
 def render() -> None:
-    st.header("6. Workflows aur history")
+    st.header("7. Workflows aur history")
     _saved_workflows()
     st.divider()
     _session_history()
@@ -25,7 +25,7 @@ def _saved_workflows() -> None:
     if broken:
         st.warning("Yeh workflow files padh nahi ho payin: " + ", ".join(broken))
     if not items:
-        st.caption("Abhi koi saved workflow nahi hai. Page 4 par plan banao aur save karo.")
+        st.caption("Abhi koi saved workflow nahi hai. Page 4 par step banao, page 5 par approve karke save karo.")
         return
 
     st.dataframe(pd.DataFrame([
@@ -58,7 +58,7 @@ def _saved_workflows() -> None:
 def _session_history() -> None:
     st.subheader("Is session ke changes")
     history = st.session_state.history
-    st.write(f"Undo ke liye {len(history)} change(s) hain. Undo page 3 par hai.")
+    st.write(f"Undo ke liye {len(history)} change(s) hain. Undo upar ki top bar mein hai.")
     batches = st.session_state.batches
     if not batches:
         st.caption("Is session mein abhi koi custom step approve nahi hua.")

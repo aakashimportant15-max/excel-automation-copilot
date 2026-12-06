@@ -1,4 +1,7 @@
-"""Page 3: Auto Clean report, undo, and Excel download. Shows only what core/ reports."""
+"""Page 3: Auto Clean report with decision cards. Shows only what core/ reports.
+
+Undo and Excel export are in the top bar (app/screens/topbar.py), so they work on every page.
+"""
 
 from __future__ import annotations
 
@@ -14,10 +17,9 @@ def render() -> None:
 
     working = st.session_state.working
     report = st.session_state.report
-    history = st.session_state.history
 
     if report is None:
-        st.info("Is session mein Auto Clean nahi chala. Upar workflow page par Auto Clean ON karke Continue dabao.")
+        st.info("Is session mein Auto Clean nahi chala. Page 2 par Auto Clean ON karke Continue dabao.")
     else:
         c1, c2, c3 = st.columns(3)
         c1.metric("Rows", f"{report.rows_before} -> {report.rows_after}")
@@ -25,30 +27,27 @@ def render() -> None:
         c3.metric("Changes", len(report.actions))
         for line in report.lines():
             st.text(line)
-        st.dataframe(report.to_frame(), hide_index=True)
+        _decision_cards(report)
+        with st.expander("Poori report (table)"):
+            st.dataframe(report.to_frame(), hide_index=True)
 
     st.subheader("Abhi ka data")
     st.caption(f"{len(working)} rows, {working.shape[1]} columns")
     st.dataframe(working.head(20), hide_index=True)
 
-    col_undo, col_export = st.columns(2)
-    with col_undo:
-        if st.button("Undo (last change wapas)", disabled=len(history) == 0):
-            label, previous = history.undo()
-            st.session_state.working = previous
-            st.session_state.export = None
-            if label == state.CUSTOM_LABEL and st.session_state.batches:
-                st.session_state.batches.pop()
-            if label == "auto clean":
-                st.session_state.report = None
-                st.session_state.batches = []
-            st.rerun()
-        st.caption(f"Undo ke liye {len(history)} change(s) hain.")
-    with col_export:
-        if st.button("Excel file banao"):
-            st.session_state.export = state.export_bytes(working, report)
-        export = st.session_state.get("export")
-        if export:
-            name, data = export
-            st.download_button("Excel download karo", data=data, file_name=name,
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+def _decision_cards(report) -> None:
+    """One card per risky suggestion. Suggestions never change data; the user decides on page 4."""
+    st.subheader("Aapka decision")
+    if not report.suggestions:
+        if st.session_state.clean_mode == "safe":
+            st.caption("Risky suggestions Safe mode mein nahi dikhte. Standard mode page 2 par chuno.")
+        else:
+            st.caption("Is file mein koi risky suggestion nahi mila.")
+        return
+
+    st.caption("Ye suggestions abhi data nahi badalte. Lagana ho to page 4 par step banao.")
+    for suggestion in report.suggestions:
+        with st.container(border=True):
+            st.badge(suggestion.code, color="red")
+            st.markdown(f"**{suggestion.column or '-'}**: {suggestion.message}")

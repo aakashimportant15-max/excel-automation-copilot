@@ -1,4 +1,4 @@
-"""Page 5: data dictionary, summary, plain-language explanation and the generated script.
+"""Page 6: data dictionary, summary, plain-language explanation and the generated script.
 
 Every number here comes from core/ (pandas). Nothing on this page sends data anywhere.
 """
@@ -20,7 +20,7 @@ FIELDS = ("meaning", "unit", "notes")
 
 
 def render() -> None:
-    st.header("5. Summary aur script")
+    st.header("6. Summary aur script")
     if not state.require_file():
         return
     working = st.session_state.working

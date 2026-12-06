@@ -1,6 +1,6 @@
-"""Page 4: build a custom plan step by step, preview it, approve it, then run and save it.
+"""Page 4: Step Builder. Add steps to the plan. Nothing here changes the working copy.
 
-Nothing changes the working copy until the user approves a preview that matches the current plan.
+Preview, approval and saving happen on page 5.
 """
 
 from __future__ import annotations
@@ -8,21 +8,17 @@ from __future__ import annotations
 import streamlit as st
 
 from app import state
-from core.engine import LargeDeleteError, PlanError, apply_plan, preview, validate_plan
+from core.engine import validate_plan
 from core.explain import explain_plan
 from core.intent import SUMMARY, TASK, classify
 from core.ops.transforms import AGGS
 from core.step_builder import BUILDER_OPS, LABELS, Field, StepError, build_step, fields_for
-from core.workflows import WorkflowError, save_workflow
 
 NO_CHOICE = ""
 
 
 def render() -> None:
-    st.header("4. Custom task")
-    flash = st.session_state.pop("flash", None)
-    if flash:
-        st.success(flash)
+    st.header("4. Step Builder")
     if not state.require_file():
         return
 
@@ -32,9 +28,7 @@ def render() -> None:
                       format_func=lambda o: LABELS.get(o, o))
     _step_form(op, working)
     st.divider()
-    _plan_box(working)
-    st.divider()
-    _save_box()
+    _plan_box()
 
 
 def _intent_box() -> None:
@@ -42,9 +36,9 @@ def _intent_box() -> None:
                          placeholder="jaise: duplicate rows hatao")
     kind = classify(text)
     if kind == SUMMARY:
-        st.info("Ye summary ka sawaal lagta hai. Summary aur script ke liye page 5 dekho. Yahan data nahi badlega.")
+        st.info("Ye summary ka sawaal lagta hai. Summary aur script ke liye page 6 dekho. Yahan data nahi badlega.")
     elif kind == TASK:
-        st.caption("Ye data badalne ka kaam lagta hai. Neeche step banao, preview dekho, phir approve karo.")
+        st.caption("Ye data badalne ka kaam lagta hai. Neeche step banao, page 5 par preview dekho, phir approve karo.")
 
 
 def _widget(op: str, field: Field, columns: list[str]):
@@ -87,10 +81,10 @@ def _step_form(op: str, working) -> None:
         st.error(str(exc))
         return
     st.session_state.plan.append(step)
-    st.success("Step plan mein jud gaya. Neeche preview dekho.")
+    st.success("Step plan mein jud gaya. Preview aur approve page 5 par hoga.")
 
 
-def _plan_box(working) -> None:
+def _plan_box() -> None:
     plan = st.session_state.plan
     st.subheader("Plan")
     if not plan:
@@ -111,72 +105,4 @@ def _plan_box(working) -> None:
     if middle.button("Plan khali karo"):
         st.session_state.plan = []
         st.rerun()
-
-    if st.button("Preview dekho", type="primary", disabled=bool(errors)):
-        st.session_state.preview_state = _preview_entry(working, plan)
-    _show_preview(working, plan)
-
-
-def _preview_entry(working, plan) -> dict:
-    """Keeps the preview tied to the exact plan it was made for."""
-    result = preview(working, plan)
-    return {"plan_text": repr(plan), "result": result}
-
-
-def _show_preview(working, plan) -> None:
-    entry = st.session_state.get("preview_state")
-    if not entry or entry["plan_text"] != repr(plan):
-        if entry:
-            st.caption("Plan badal gaya hai. Dobara preview dekho.")
-        return
-
-    result = entry["result"]
-    if not result.ok:
-        st.error(result.error)
-        return
-    st.dataframe(result.result.head(10), hide_index=True)
-    diff = result.diff or {}
-    st.caption(f"Rows: {diff.get('rows_before')} -> {diff.get('rows_after')}; "
-               f"columns added: {len(diff.get('cols_added', []))}, removed: {len(diff.get('cols_removed', []))}.")
-
-    confirm = False
-    if result.needs_confirm:
-        st.warning(result.warning)
-        confirm = st.checkbox(state.CONFIRM_LABEL, key="confirm_plan")
-
-    if st.button("Approve karo aur chalao", type="primary", disabled=result.needs_confirm and not confirm):
-        _approve(working, plan, confirm)
-
-
-def _approve(working, plan, confirm: bool) -> None:
-    history = st.session_state.history
-    try:
-        result_df, _ = apply_plan(working, plan, history=history, label=state.CUSTOM_LABEL,
-                                  confirm_large_delete=confirm)
-    except (LargeDeleteError, PlanError, ValueError) as exc:
-        st.error(str(exc))
-        return
-    batches = list(st.session_state.batches) + [list(plan)]
-    state.store_result(result_df, st.session_state.report, history, batches)
-    st.session_state.plan = []
-    st.session_state.preview_state = None
-    st.session_state.flash = "Plan chal gaya. Page 3 par report dekho; Undo se ye step wapas le sakte ho."
-    st.rerun()
-
-
-def _save_box() -> None:
-    st.subheader("Workflow save karo")
-    steps = [step for batch in st.session_state.batches for step in batch]
-    if not steps:
-        st.caption("Approved steps hone par hi workflow save hoga.")
-        return
-    if st.button("Ye steps workflow mein save karo"):
-        auto = st.session_state.workflow_auto
-        base = state.base_for_workflow(st.session_state.raw, auto)
-        try:
-            saved = save_workflow(st.session_state.workflow_name or "Workflow", steps, source_df=base,
-                                  dictionary=st.session_state.dictionary, auto_clean=auto)
-        except (WorkflowError, ValueError) as exc:
-            st.error(str(exc))
-            return
-        st.success(f"Workflow '{saved.name}' save ho gaya ({len(steps)} steps).")
+    st.caption("Next: page 5 par preview dekho aur approve karo.")
