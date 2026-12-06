@@ -16,7 +16,7 @@
 | Idempotent (2nd run changes nothing) | 10 of 10 | must be all |
 | Standard mode leaves data same as safe mode | 10 of 10 | must be all |
 | Column type checks | 10 of 10 | |
-| Engine time, all files | 605 ms | |
+| Engine time, all files | 700 ms | |
 
 Metric definitions: cell recall counts raw cells that differ from gold and match gold after cleaning. FALSE CHANGE RATE counts raw cells that equal gold but were changed, divided by all such cells. Rows are matched by content, so row order does not matter. Ambiguous dates are not guessed: they must stay as in the input.
 
@@ -101,9 +101,9 @@ Metric definitions: cell recall counts raw cells that differ from gold and match
 
 - 02_sales_text_numbers: R2 `unit_price`: 5 possible outlier(s) flagged; not removed
 - 02_sales_text_numbers: R2 `total_amount`: 4 possible outlier(s) flagged; not removed
-- 02_sales_text_numbers: R6 `-`: 2 row(s) look like near-duplicates (same product, qty, unit_price, total_amount, different elsewhere)
+- 02_sales_text_numbers: R6 `-`: 2 row(s) match on the compared columns (product, qty, unit_price, total_amount) but are not exact duplicates. Only those columns were compared; nothing removed.
 - 03_dates_mixed: R4 `delivery_date`: Day/month order unclear (e.g. '07/09/2025'): please confirm
-- 04_duplicates_heavy: R6 `-`: 4 row(s) look like near-duplicates (same name, city, different elsewhere)
+- 04_duplicates_heavy: R6 `-`: 4 row(s) match on the compared columns (name, city) but are not exact duplicates. Only those columns were compared; nothing removed.
 - 05_placeholders_blank: R1 `department`: 20.0% missing: choose fill (mean/median/mode) or leave blank
 - 05_placeholders_blank: R1 `salary`: 10.0% missing: choose fill (mean/median/mode) or leave blank
 - 05_placeholders_blank: R5 `remarks`: 80% empty: consider dropping this column

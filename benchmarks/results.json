@@ -24,7 +24,7 @@
     "standard_matches_safe_files": 10,
     "rows_missing": 0,
     "rows_extra": 0,
-    "engine_ms_total": 605
+    "engine_ms_total": 700
   },
   "files": [
     {
@@ -182,7 +182,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 87
+      "ms": 106
     },
     {
       "name": "02_sales_text_numbers",
@@ -260,7 +260,7 @@
         {
           "code": "R6",
           "column": "",
-          "message": "2 row(s) look like near-duplicates (same product, qty, unit_price, total_amount, different elsewhere)"
+          "message": "2 row(s) match on the compared columns (product, qty, unit_price, total_amount) but are not exact duplicates. Only those columns were compared; nothing removed."
         }
       ],
       "standard_matches_safe": true,
@@ -327,7 +327,7 @@
           "detail": "76/76 changed cells correct"
         }
       ],
-      "ms": 67
+      "ms": 87
     },
     {
       "name": "03_dates_mixed",
@@ -424,7 +424,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 73
+      "ms": 58
     },
     {
       "name": "04_duplicates_heavy",
@@ -484,7 +484,7 @@
         {
           "code": "R6",
           "column": "",
-          "message": "4 row(s) look like near-duplicates (same name, city, different elsewhere)"
+          "message": "4 row(s) match on the compared columns (name, city) but are not exact duplicates. Only those columns were compared; nothing removed."
         }
       ],
       "standard_matches_safe": true,
@@ -533,7 +533,7 @@
           "detail": "R6 suggested, values kept"
         }
       ],
-      "ms": 53
+      "ms": 52
     },
     {
       "name": "05_placeholders_blank",
@@ -711,7 +711,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 95
+      "ms": 118
     },
     {
       "name": "06_duplicate_headers",
@@ -833,7 +833,7 @@
           "detail": "30/30 changed cells correct"
         }
       ],
-      "ms": 48
+      "ms": 51
     },
     {
       "name": "07_ids_and_codes",
@@ -1000,7 +1000,7 @@
           "detail": "unchanged"
         }
       ],
-      "ms": 46
+      "ms": 59
     },
     {
       "name": "08_booleans_flags",
@@ -1154,7 +1154,7 @@
           "detail": "30/30 changed cells correct"
         }
       ],
-      "ms": 51
+      "ms": 64
     },
     {
       "name": "09_excel_layout",
@@ -1290,7 +1290,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 32
+      "ms": 37
     },
     {
       "name": "10_scores_mixed",
@@ -1423,7 +1423,7 @@
           "detail": "unchanged"
         }
       ],
-      "ms": 53
+      "ms": 68
     }
   ]
 }
