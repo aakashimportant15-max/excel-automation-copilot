@@ -36,7 +36,7 @@ autoclean.py 96%, report.py 84%.
 | R3 Fuzzy merge | difflib (stdlib) similarity on categorical values, near-equal names suggested for merge | `fuzzy_match_pct: 90`, cap of 200 unique values | Done (suggestion) | `_suggest_fuzzy` | `test_autoclean.py` | "Raj Kumar" / "Rajkumar" suggested. The config key is named `fuzzy_match_pct`, not `fuzzy_match_threshold` (blueprint name). No rapidfuzz (Week 3 scope). |
 | R4 Ambiguous dates | Column where day/month order cannot be known | from S6 | Done (suggestion) | `_unify_dates` | `test_autoclean.py` | "03/04/2025" suggested, never converted. |
 | R5 Mostly-empty columns | Suggest dropping columns with ≥70% blanks | `missing_pct_drop: 70` | Done (suggestion) | `_suggest_risky` | `test_autoclean.py` | Suggestion only. |
-| R6 Near-duplicate rows | Rows equal on all non-ID columns but differing in ID | computed only when an id column exists | Partial | `_suggest_risky` (lines ~243–248) | `test_autoclean.py` (`test_standard_mode_suggests_near_duplicate_rows`) | **Gap (G6):** if the file has no ID column, R6 never runs (`key_cols` equals all columns, so the check is skipped). Messy files without an ID column get no near-duplicate suggestion. |
+| R6 Near-duplicate rows | Rows equal on all non-ID columns but differing in ID. Needs at least two non-ID columns (E6). | computed only when an id column exists | Partial | `_suggest_risky` (lines ~243–248) | `test_autoclean.py` (`test_standard_mode_suggests_near_duplicate_rows`) | **Gap (G6):** if the file has no ID column, R6 never runs (`key_cols` equals all columns, so the check is skipped). Messy files without an ID column get no near-duplicate suggestion. |
 
 ## 3. Report and configuration
 
@@ -77,7 +77,7 @@ Code changes are in commit `813464f`. Tests are in `tests/test_autoclean.py` (We
 | ID | Status | What changed | Notes |
 |---|---|---|---|
 | G1 | Fixed | `title_case_text` keeps mixed-case words (iPhone, eBay, McDonald's) and words in `text.keep_upper` (NY, UK, USA, GST, ...). Other all-caps words are title-cased. | Trade-off: an all-caps free-text word of 2-4 letters that is not in `keep_upper` is title-cased. |
-| G2 | Fixed | Whole-number text is converted only when the column name is quantity-like (`numeric_name_hints`). Otherwise it stays text and the skip is reported. | Code-like columns ("Ref") are not converted. |
+| G2 | Fixed | Whole-number text is converted only when the column name is quantity-like (`numeric_name_hints`). Otherwise it stays text and the skip is reported. | Code-like columns ("Ref") are not converted. Later hardening (E5): headers matching `id, code, sku, pin, zip, postcode, phone, mobile, number, no, ref, reference` stay text at read time, so phones and PINs never gain `.0`; whole-number columns with blanks become nullable integers. |
 | G3 | Fixed | 0/1 text becomes Boolean only when the name is boolean-like (`boolean_name_hints`). Otherwise it stays text and the skip is reported. | Yes/no/Y/N still convert to Boolean. |
 | G4 | Decided | No separate `code` type. Code-pattern columns (letters and digits, no spaces) are already typed `id` by the profiler. `text.skip_types` stays `[id]`. | Test covers a code column that is not case-changed. |
 | G5 | Fixed | Tests for idempotency, the "File already clean." message, and undo after `auto_clean` through the engine. | |

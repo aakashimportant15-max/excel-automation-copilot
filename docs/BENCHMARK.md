@@ -1,0 +1,98 @@
+# B1 benchmark: Auto Clean on messy files
+
+The benchmark measures how well Auto Clean (`core/autoclean.py`) fixes known problems in 10 synthetic messy files without changing data that should stay as it is.
+
+## How to run
+
+```
+python benchmarks/build_autoclean_files.py   # regenerates inputs, gold/ and issues/ (seed 42)
+python benchmarks/run_benchmark.py           # writes benchmarks/results.json and results.md
+```
+
+The runner is not part of pytest. It only reads the input files and rewrites `results.json` and `results.md`. Do not edit those two files by hand.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `benchmarks/autoclean_files/*.csv`, `*.xlsx` | 10 messy inputs (`01`–`10`) |
+| `benchmarks/autoclean_files/gold/` | Expected clean output, one CSV per file |
+| `benchmarks/autoclean_files/issues/` | One JSON per file: injected issues, expected types, and expectation per issue |
+| `benchmarks/build_autoclean_files.py` | Generator. Seed 42; each builder uses `random.Random(SEED + n)` |
+| `benchmarks/run_benchmark.py` | Runner and grader |
+
+## How gold is made
+
+Gold is derived from a clean source table that the generator builds first. Messy inputs are made by injecting issues into that table. The gold file is the clean table, not Auto Clean output, so the engine cannot influence its own expected answer.
+
+Each injected issue has an expectation:
+
+- `fix`: the engine should change the affected cells to the gold value.
+- `keep`: the engine must not change the affected cells (IDs, codes, emails, ambiguous dates, mixed-percent columns, and similar).
+- `suggest`: the engine should surface a suggestion (R2–R6) and leave the values untouched.
+
+Gold rows are distinct. The generator draws each row until its clean tuple is unique, so S4 (exact duplicate removal) cannot remove a row that gold expects to keep.
+
+## Metrics
+
+| Metric | Meaning | Target |
+|---|---|---|
+| FALSE CHANGE RATE | Cells that equal gold in the input but were changed, divided by all such cells | Lowest possible; the most important metric |
+| Protected changes | Changes to ID, code, email, or `keep` issue columns | 0 |
+| Cell recall | Cells that differ from gold in the input and match gold after cleaning | 100% |
+| Issues passed | Per issue: `fix` passes if all changed cells are correct; `keep` if unchanged; `suggest` if surfaced with values untouched | all |
+| Idempotency | A second run changes nothing | all files |
+| Standard vs safe | Standard mode gives the same data as safe mode (risky steps only suggest) | all files |
+| Exact match | Row count and cell values match gold; types checked per column | all files |
+
+Rows are matched by content (difflib on alphanumeric keys), so row order does not matter. Boolean columns are checked as boolean before numeric, because pandas treats bool as numeric.
+
+## Results (current)
+
+| Metric | Result |
+|---|---|
+| Files | 10 |
+| Injected issues | 57 |
+| Fix issues passed | 37 of 37 |
+| Cell recall | 453 of 453 (100%) |
+| FALSE CHANGE RATE | 0 of 1009 (0.0%) |
+| Protected false changes | 0 |
+| Keep rules held | 14 of 14 |
+| Suggest-only surfaced | 6 of 6 |
+| Exact row and column match | 10 of 10 files |
+| Idempotent | 10 of 10 |
+| Standard equals safe | 10 of 10 |
+| Column type checks | 10 of 10 |
+| Rows missing / extra | 0 / 0 |
+| Engine time, all files | 872 ms |
+
+Full per-file and per-issue tables are in `benchmarks/results.md`.
+
+## Before and after Week 2 fixes
+
+Pre-fix numbers are from the first benchmark run (commit `ba2cd72`). Each fix is a separate commit (E1–E8).
+
+| Metric | Before | After |
+|---|---|---|
+| Fix issues passed | 36 of 37 | 37 of 37 |
+| Changed cells correct | 413 | 453 |
+| FALSE CHANGE RATE | 8 of 949 (0.84%) | 0 of 1009 (0.0%) |
+| Suggest-only surfaced | 5 of 6 | 6 of 6 |
+| Exact row and column match | 8 of 10 | 10 of 10 |
+| Fully exact (incl. types) | 5 of 10 | 10 of 10 |
+| Column type checks | 5 of 10 | 10 of 10 |
+| Rows missing | 11 | 0 |
+| Engine time | 460 ms | 872 ms |
+
+Caveats:
+
+- The cell totals are not strictly like-for-like. Files 08 and 10 were regenerated (E8) so that gold rows are unique, which changed their cell counts. The FALSE CHANGE denominator therefore changed too.
+- Engine time rose from 460 ms to 872 ms. The cause was not profiled; it is still under a second for all 10 files.
+- Fixes that changed the engine: E1 year-first dates, E2 repeated headers, E3 title case wording, E4 date unification, E5 ID-like headers at read time, E6 R6 two-column rule. E7 corrected the grader only. E8 corrected the generator only.
+
+## Not measured
+
+- Time saved for the user (blueprint metric) is not measured. The benchmark has no timing model for manual work.
+- Only 10 synthetic files. Real-world files may contain problems not covered here.
+- File 04 has no cell-level checks; its issues are row-level (duplicates).
+- Ambiguous dates (file 03, `ambiguous_dates`) are checked only as "keep unchanged" plus an R4 suggestion. The benchmark does not check how the user answers the question.

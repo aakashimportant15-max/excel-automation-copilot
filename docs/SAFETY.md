@@ -1,0 +1,37 @@
+# Safety
+
+What the engine guarantees today, with the code that enforces each point. Items marked **Not implemented** are blueprint rules that the Week 2 code does not yet enforce.
+
+## Guarantees
+
+| Rule | How it is enforced | Where |
+|---|---|---|
+| Original file is never modified | Auto Clean starts with `df.copy()`. Preview never changes its source (test `test_preview_never_changes_source`). Output goes to a new file. | `core/autoclean.py`, `core/engine.py` |
+| Output never overwrites an existing file | `output_path` adds `_2`, `_3`, ... until the name is free | `core/io.py` |
+| Auto Clean safe steps run on a copy only | Safe steps S1–S8 run on the copy; their results are returned, not written back | `core/autoclean.py` |
+| Risky steps are suggestions only | R1–R6 call `report.suggest(...)` and never change data, including in standard mode | `core/autoclean.py` (`_suggest_risky`) |
+| Ambiguous dates are not guessed | Day/month order unclear: value is skipped and surfaced as R4 | `core/autoclean.py`, `core/dates.py` |
+| IDs, codes, and emails are not case-changed | `skip_types` in `config/autoclean.yaml` (`id`); emails treated as `id` | `core/autoclean.py`, `core/profiler.py` |
+| Size cap: 200,000 rows | `read_table` raises `ValueError` above `MAX_ROWS` | `core/io.py` |
+| LLM or user text is never executed | Expressions go through an AST whitelist (columns, numbers, `+ - * /`, brackets). `eval`, `exec` and `import` are rejected. | `ops/expr.py` |
+| Plans are checked before they run | Static validation (operation whitelist, argument checks); plans run on a copy | `core/engine.py`, `ops/transforms.py` |
+| Undo for applied changes | `apply_plan` pushes the previous state to `History` (in memory, last 20 states) | `core/engine.py`, `core/history.py` |
+| No network access | No `socket`, `requests`, `urllib`, `http`, `subprocess`, or `os.system` imports in `core/` or `ops/` | grep, verified for Week 2 |
+| No telemetry | No telemetry code in `core/` or `ops/` | grep, verified for Week 2 |
+| No eval or exec | No `eval(` or `exec(` in `core/` or `ops/` | grep, verified for Week 2 |
+
+## What is written to disk
+
+- Only the cleaned workbook produced by `write_workbook` (sheets `Cleaned` plus extra sheets).
+- The core engine writes no log file. Counts and messages exist only in the in-memory Auto Clean report.
+- Auto Clean report messages can quote example values, for example R3 "Similar values 'a' and 'b'" and R4 "Day/month order unclear (e.g. '07/09/2025')". Treat reports as containing data.
+
+## Not implemented
+
+- **Row-delete confirmation above 30%** (blueprint section 17). Nothing in `core/` or `ops/` checks what share of rows a plan or Auto Clean removes. This must be added before any UI allows applying row deletions.
+- **Output path check in `write_workbook`.** `write_workbook` writes to whatever path it receives. Overwrite protection relies on `output_path`, so callers must use it.
+- **Settings-level safeguards** from the blueprint (for example `dates.ask_if_ambiguous`) are not in the config yet. Ambiguous dates are always skipped and reported.
+
+## Verification
+
+Checks run for this document: grep of `core/` and `ops/` for network, telemetry, `eval`, and `exec`; `MAX_ROWS` in `core/io.py`; source-unchanged test in `tests/test_engine.py`; code reading of the rules above. Re-run the grep after each change to `core/` or `ops/`.
