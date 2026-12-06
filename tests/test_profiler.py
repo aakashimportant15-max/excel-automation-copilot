@@ -17,6 +17,7 @@ from core.profiler import COLUMN_TYPES, detect_column_type, detect_column_types
     (pd.Series(["AB123", "CD456", "EF789"]), "item", "id"),
     (pd.Series(["C-001", "C-002"]), "label", "id"),
     (pd.Series(["101", "102", "103"]), "customer_id", "id"),
+    (pd.Series(["Asha@Example.COM", "ravi@x.in"]), "contact", "id"),
     (pd.Series(["North", "South", "North", "South"] * 5), "region", "categorical"),
     (pd.Series([f"free text comment number {i} with words" for i in range(30)]), "notes", "text"),
     (pd.Series([None, None], dtype=object), "empty", "text"),

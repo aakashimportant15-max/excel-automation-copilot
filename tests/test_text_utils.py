@@ -72,7 +72,7 @@ def test_missing_tokens_are_case_and_space_insensitive():
 
 @pytest.mark.parametrize("raw, expected", [
     ("Yes", True), ("n", False), (" TRUE ", True), ("f", False),
-    (True, True), ("maybe", None), (1, None),
+    (True, True), ("maybe", None), (1, None), ("1", True), ("0", False),
 ])
 def test_parse_bool(raw, expected):
     assert parse_bool(raw) is expected

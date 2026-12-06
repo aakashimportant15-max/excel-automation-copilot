@@ -13,6 +13,7 @@ DEFAULT_MISSING_TOKENS = ("na", "n/a", "-", "null", "none", "nan", "")
 BOOL_MAP = {
     "y": True, "yes": True, "true": True, "t": True,
     "n": False, "no": False, "false": False, "f": False,
+    "1": True, "0": False,
 }
 
 _NUMBER_RE = re.compile(r"[-+]?(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?%?|[-+]?\.\d+%?")
