@@ -188,3 +188,129 @@ def test_nan_numbers_survive_conversion():
     assert out["amount"].iloc[0] == 1000.0
     assert pd.isna(out["amount"].iloc[2])
     assert out["amount"].iloc[3] == 3000.0
+
+
+# ---- Week 2 Part B: gap fixes G1-G8 ----------------------------------------------
+
+from core.engine import apply_plan  # noqa: E402
+from core.history import History  # noqa: E402
+
+
+def test_title_case_keeps_abbreviations_and_brand_names():  # G1
+    df = pd.DataFrame({
+        "City": ["NY", "new york", "NEW DELHI", "NY", "UK"],
+        "Product": ["iPhone", "eBay", "McDonald's", "Pixel", "eBay"],
+        "Status": ["ACTIVE", "active", "ACTIVE", "active", "ACTIVE"],
+    })
+    out, _ = auto_clean(df)
+    assert out["city"].tolist() == ["NY", "New York", "New Delhi", "NY", "UK"]
+    assert out["product"].tolist() == ["iPhone", "eBay", "McDonald's", "Pixel", "eBay"]
+    assert out["status"].tolist() == ["Active"] * 5
+
+
+def test_whole_number_text_with_quantity_name_becomes_integer():  # G2
+    df = pd.DataFrame({"Qty": ["1", "2", "3", "4", "5"]})
+    out, _ = auto_clean(df)
+    assert pd.api.types.is_integer_dtype(out["qty"])
+    assert out["qty"].tolist() == [1, 2, 3, 4, 5]
+
+
+def test_numeric_looking_codes_stay_text_and_are_reported():  # G2
+    df = pd.DataFrame({"Ref": ["1001", "1002", "1003", "1004", "1005"]})
+    out, report = auto_clean(df)
+    assert out["ref"].tolist() == ["1001", "1002", "1003", "1004", "1005"]
+    assert any(col == "ref" for col, _ in report.skipped)
+
+
+def test_zero_one_text_becomes_boolean_only_with_flag_like_name():  # G3
+    df = pd.DataFrame({
+        "Active": ["1", "0", "1", "0"],
+        "Code": ["1", "0", "1", "0"],
+        "Name": ["a", "b", "c", "d"],
+    })
+    out, _ = auto_clean(df)
+    assert out["active"].tolist() == [True, False, True, False]
+    assert out["code"].tolist() == ["1", "0", "1", "0"]
+
+
+def test_code_pattern_column_is_treated_as_id_and_not_case_changed():  # G4
+    df = pd.DataFrame({
+        "Vendor": ["ab-12", "cd-34", "ef-56"],
+        "Item": ["  pen", "PEN ", "Book"],
+    })
+    out, _ = auto_clean(df)
+    assert out["vendor"].tolist() == ["ab-12", "cd-34", "ef-56"]
+    assert out["item"].tolist() == ["Pen", "Pen", "Book"]
+
+
+def test_skipped_id_column_reason_is_in_report():  # G8
+    df = pd.DataFrame({
+        "Customer ID": ["ab1 ", "AB2", "ab3", "ab4"],
+        "Name": ["ram", "sita", "ravi", "mohan"],
+    })
+    out, report = auto_clean(df)
+    assert out["customer_id"].tolist() == ["ab1 ", "AB2", "ab3", "ab4"]
+    assert any(col == "customer_id" and "id" in reason.lower()
+               for col, reason in report.skipped)
+
+
+def test_second_run_is_idempotent_and_says_file_already_clean():  # G5
+    first, _ = auto_clean(messy())
+    second, report = auto_clean(first)
+    pd.testing.assert_frame_equal(first, second)
+    assert report.actions == []
+    assert report.is_clean
+    assert "File already clean." in report.lines()
+
+
+def test_undo_after_auto_clean_restores_original_data():  # G5
+    history = History()
+    df = messy()
+    result, _ = apply_plan(df, [{"op": "auto_clean"}], history=history, label="auto clean")
+    assert not result.equals(df)
+    label, previous = history.undo()
+    assert label == "auto clean"
+    pd.testing.assert_frame_equal(previous, messy())
+
+
+def test_disabled_steps_are_not_run():  # G7
+    cfg = load_config()
+    cfg["disabled_steps"] = ["S2"]
+    df = pd.DataFrame({"Name": ["  ram kumar ", "sita devi"]})
+    out, _ = auto_clean(df, config=cfg)
+    assert out["name"].tolist() == ["  ram kumar ", "sita devi"]
+
+
+def test_unknown_disabled_step_code_is_rejected():  # G7
+    cfg = load_config()
+    cfg["disabled_steps"] = ["S99"]
+    with pytest.raises(ValueError, match="Unknown step code"):
+        auto_clean(messy(), config=cfg)
+
+
+def test_steps_are_rejected_outside_custom_mode():  # G7
+    with pytest.raises(ValueError, match="custom"):
+        auto_clean(messy(), mode="safe", steps=["S1"])
+
+
+def test_blank_row_col_drop_can_be_switched_off():  # G7
+    cfg = load_config()
+    cfg["blank_row_col"]["drop"] = False
+    out, _ = auto_clean(messy(), config=cfg)
+    assert "empty" in out.columns
+
+
+def test_near_duplicate_check_without_id_column_is_skipped_with_message():  # G6
+    df = pd.DataFrame({
+        "Name": ["ram kumar", "ram kumaar", "sita devi"],
+        "City": ["Delhi", "Delhi", "Pune"],
+    })
+    _, report = auto_clean(df, mode="standard")
+    assert any("near-duplicate" in reason for _, reason in report.skipped)
+
+
+def test_outliers_are_not_suggested_for_code_columns():  # G2/G4
+    df = pd.DataFrame({"Ref": ["1001", "1002", "1003", "1004", "1005", "1006", "1007", "99999999"]})
+    _, report = auto_clean(df, mode="standard")
+    assert not any("outlier" in s.message.lower() and "Ref" in s.message
+                   for s in report.suggestions)

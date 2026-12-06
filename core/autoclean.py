@@ -15,26 +15,44 @@ from core.config import load_config
 from core.dates import analyse_dates
 from core.profiler import detect_column_types
 from core.report import CleanReport
-from core.text_utils import parse_bool, parse_number, to_snake, unique_names
+from core.text_utils import (parse_bool, parse_number, standardize_text_value, to_snake,
+                             unique_names)
 
 SAFE_STEPS = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8")
 RISKY_STEPS = ("R1", "R2", "R3", "R4", "R5", "R6")
 MODES = ("safe", "standard", "custom")
 
+_WHOLE_RE = re.compile(r"[-+]?\d+")
+_BINARY_RE = re.compile(r"[01]")
 
-def auto_clean(df: pd.DataFrame, mode: str = "safe", steps: list[str] | None = None,
+
+def auto_clean(df: pd.DataFrame, mode: str | None = None, steps: list[str] | None = None,
                config: dict | None = None) -> tuple[pd.DataFrame, CleanReport]:
-    """mode: safe (S1-S8), standard (safe + risky suggestions), custom (chosen steps only)."""
+    """mode: safe (S1-S8), standard (safe + risky suggestions), custom (chosen steps only).
+
+    mode=None uses the config value (default 'safe'). steps is only allowed with mode='custom'.
+    config['disabled_steps'] switches off safe/standard steps; custom mode ignores it.
+    """
+    cfg = config or load_config()
+    mode = mode or cfg.get("mode", "safe")
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
-    cfg = config or load_config()
+    disabled = {str(s).upper() for s in (cfg.get("disabled_steps") or [])}
+    bad = disabled - set(SAFE_STEPS) - set(RISKY_STEPS)
+    if bad:
+        raise ValueError(f"Unknown step code(s) in disabled_steps: {sorted(bad)}")
     if mode == "custom":
         chosen = {s.upper() for s in (steps or [])}
         unknown = chosen - set(SAFE_STEPS) - set(RISKY_STEPS)
         if unknown:
             raise ValueError(f"Unknown Auto Clean steps: {sorted(unknown)}")
+        risky = chosen & set(RISKY_STEPS)
+        chosen = chosen & set(SAFE_STEPS)
     else:
-        chosen = set(SAFE_STEPS)
+        if steps:
+            raise ValueError("steps can only be chosen with mode='custom'")
+        chosen = set(SAFE_STEPS) - disabled
+        risky = (set(RISKY_STEPS) if mode == "standard" else set()) - disabled
 
     report = CleanReport(rows_before=len(df), cols_before=df.shape[1])
     out = df.copy()
@@ -49,18 +67,18 @@ def auto_clean(df: pd.DataFrame, mode: str = "safe", steps: list[str] | None = N
     if "S2" in chosen:
         out = _standardize_text(out, types, cfg, report)
     if "S3" in chosen:
-        out = _drop_blank_rows_cols(out, report)
+        out = _drop_blank_rows_cols(out, cfg, report)
     if "S5" in chosen:
         out = _convert_numbers(out, types, cfg, report)
     if "S6" in chosen:
         out = _unify_dates(out, types, cfg, report)
     if "S7" in chosen:
-        out = _unify_booleans(out, types, report)
+        out = _unify_booleans(out, types, cfg, report)
     if "S4" in chosen:
         out = _drop_duplicates(out, report)
 
-    if mode == "standard" or chosen & set(RISKY_STEPS):
-        _suggest_risky(out, detect_column_types(out), cfg, report)
+    if risky:
+        _suggest_risky(out, detect_column_types(out), cfg, report, risky)
 
     report.rows_after = len(out)
     report.cols_after = out.shape[1]
@@ -72,6 +90,28 @@ def _is_text(series: pd.Series) -> bool:
     return not (pd.api.types.is_numeric_dtype(series)
                 or pd.api.types.is_bool_dtype(series)
                 or pd.api.types.is_datetime64_any_dtype(series))
+
+
+def _name_has_hint(name, hints) -> bool:
+    """True when a snake_case column name contains one of the hint words as a whole word."""
+    if not hints:
+        return False
+    pattern = r"(^|_)(" + "|".join(re.escape(str(h).lower()) for h in hints) + r")(_|$)"
+    return re.search(pattern, str(name).lower()) is not None
+
+
+def _is_plain_codes(series: pd.Series, name, cfg) -> bool:
+    """Text column whose values are all whole numbers and whose name is not quantity-like.
+
+    Such columns (e.g. ref numbers, zip codes) are kept as text so leading zeros survive.
+    """
+    if not _is_text(series):
+        return False
+    values = series.dropna().astype(str).str.strip()
+    if values.empty:
+        return False
+    return bool(values.str.fullmatch(_WHOLE_RE).all()) and not _name_has_hint(
+        name, cfg["numeric_name_hints"])
 
 
 # --- Safe steps -------------------------------------------------------------
@@ -105,36 +145,29 @@ def _standardize_text(df, types, cfg, report):
     case = cfg["text"]["case"]
     skip = set(cfg["text"]["skip_types"])
     for col in out.columns:
-        if types.get(col) in skip or not _is_text(out[col]):
+        if not _is_text(out[col]):
             continue
         before = out[col]
-        after = before.map(lambda v: _clean_text(v, case))
+        keep = cfg["text"].get("keep_upper", [])
+        after = before.map(lambda v: standardize_text_value(v, case, keep))
         changed = int(((before.astype(str) != after.astype(str)) & before.notna()).sum())
-        if changed:
-            out[col] = after
-            report.add("S2", changed, f"'{col}': {changed} text value(s) trimmed/case-standardised", col)
+        if not changed:
+            continue
+        if types.get(col) in skip:
+            report.skip(col, f"identifier/code column: {changed} value(s) would change; left unchanged")
+            continue
+        out[col] = after
+        report.add("S2", changed, f"'{col}': {changed} text value(s) trimmed/case-standardised", col)
     return out
 
 
-def _clean_text(value, case):
-    if not isinstance(value, str):
-        return value
-    text = re.sub(r"\s+", " ", value).strip()
-    if case == "title":
-        return text.title()
-    if case == "upper":
-        return text.upper()
-    if case == "lower":
-        return text.lower()
-    return text
-
-
-def _drop_blank_rows_cols(df, report):
+def _drop_blank_rows_cols(df, cfg, report):
+    if not cfg.get("blank_row_col", {}).get("drop", True):
+        return df
     out = df.dropna(how="all")
-    rows = len(df) - len(out)
+    report.add("S3", len(df) - len(out), f"Removed {len(df) - len(out)} completely blank row(s)")
     empty_cols = [c for c in out.columns if out[c].isna().all()]
     out = out.drop(columns=empty_cols)
-    report.add("S3", rows, f"Removed {rows} completely blank row(s)")
     if empty_cols:
         names = ", ".join(map(str, empty_cols))
         report.add("S3", len(empty_cols), f"Removed {len(empty_cols)} completely blank column(s): {names}")
@@ -145,12 +178,20 @@ def _convert_numbers(df, types, cfg, report):
     out = df.copy()
     min_ratio = cfg["numeric_conversion_min_ratio"]
     for col in out.columns:
-        if types.get(col) != "numeric" or not _is_text(out[col]):
+        kind = types.get(col)
+        if kind not in ("numeric", "boolean") or not _is_text(out[col]):
             continue
         values = out[col].dropna()
         if values.empty:
             continue
         strs = values.astype(str).str.strip()
+        if strs.str.fullmatch(_WHOLE_RE).all() and not _name_has_hint(col, cfg["numeric_name_hints"]):
+            # Whole numbers without a quantity-like name: keep as text (codes, zip, ref no.)
+            if kind == "numeric":
+                report.skip(col, "whole numbers without a quantity-like name; kept as text (may be codes)")
+            continue
+        if kind == "boolean":
+            continue  # yes/no or 0/1 flags are handled by S7
         ok = strs.map(lambda v: parse_number(v) is not None).astype(bool)
         if ok.mean() <= min_ratio:
             report.skip(col, "numeric-looking text, but not consistent enough to convert")
@@ -160,7 +201,7 @@ def _convert_numbers(df, types, cfg, report):
         if has_pct and has_plain:
             report.skip(col, "mixes '%' values with plain numbers; left as-is to avoid a wrong scale")
             continue
-        out[col] = out[col].map(_to_float_or_keep)
+        out[col] = out[col].map(_to_number_or_keep)
         converted = int(ok.sum())
         msg = f"'{col}': {converted} text value(s) converted to numbers"
         if has_pct:
@@ -172,11 +213,15 @@ def _convert_numbers(df, types, cfg, report):
     return out
 
 
-def _to_float_or_keep(value):
+def _to_number_or_keep(value):
     if not isinstance(value, str):
         return value
     number = parse_number(value)
-    return value if number is None else number
+    if number is None:
+        return value
+    if float(number).is_integer() and "." not in value and "%" not in value:
+        return int(number)
+    return number
 
 
 def _unify_dates(df, types, cfg, report):
@@ -199,13 +244,17 @@ def _unify_dates(df, types, cfg, report):
     return out
 
 
-def _unify_booleans(df, types, report):
+def _unify_booleans(df, types, cfg, report):
     out = df.copy()
     for col in out.columns:
         if types.get(col) != "boolean" or not _is_text(out[col]):
             continue
         values = out[col].dropna()
         if values.map(lambda v: parse_bool(v) is None).any():
+            continue
+        strs = values.astype(str).str.strip()
+        if strs.str.fullmatch(_BINARY_RE).all() and not _name_has_hint(col, cfg["boolean_name_hints"]):
+            report.skip(col, "0/1 values without a yes/no-like name; kept as text")
             continue
         out[col] = out[col].map(lambda v: parse_bool(v) if isinstance(v, str) else v)
         report.add("S7", int(len(values)), f"'{col}': {len(values)} value(s) unified to TRUE/FALSE", col)
@@ -221,31 +270,51 @@ def _drop_duplicates(df, report):
 
 # --- Risky steps: suggestions only, never applied here ----------------------
 
-def _suggest_risky(df, types, cfg, report):
+def _suggest_risky(df, types, cfg, report, risky):
     sg = cfg["suggest_only"]
     if len(df) == 0:
         return
     for col in df.columns:
         miss_pct = df[col].isna().mean() * 100
         if miss_pct >= sg["missing_pct_drop"]:
-            report.suggest("R5", col, f"{miss_pct:.0f}% empty: consider dropping this column")
-        elif miss_pct > sg["missing_pct_suggest"]:
+            if "R5" in risky:
+                report.suggest("R5", col, f"{miss_pct:.0f}% empty: consider dropping this column")
+        elif miss_pct > sg["missing_pct_suggest"] and "R1" in risky:
             report.suggest("R1", col, f"{miss_pct:.1f}% missing: choose fill (mean/median/mode) or leave blank")
 
-        if types.get(col) == "numeric":
+        kind = types.get(col)
+        if kind == "numeric" and "R2" in risky and not _is_plain_codes(df[col], col, cfg):
             _suggest_outliers(df[col], col, sg["outlier_iqr_factor"], report)
-        elif types.get(col) == "categorical":
+        elif kind == "categorical" and "R3" in risky:
             _suggest_fuzzy(df[col], col, sg["fuzzy_match_pct"], report)
-        elif types.get(col) == "datetime" and _is_text(df[col]):
+        elif kind == "datetime" and "R4" in risky and _is_text(df[col]):
             analysis = analyse_dates(df[col])
             if analysis.ambiguous:
                 report.suggest("R4", col, f"Day/month order unclear (e.g. '{analysis.example}'): please confirm")
 
-    key_cols = [c for c in df.columns if types.get(c) != "id"]
-    if key_cols and len(key_cols) < df.shape[1]:
-        near = int(df.duplicated(subset=key_cols, keep=False).sum() - df.duplicated(keep=False).sum())
-        if near > 0:
-            report.suggest("R6", "", f"{near} row(s) look like near-duplicates (same values except ID columns)")
+    if "R6" in risky:
+        _suggest_near_duplicates(df, types, cfg, report)
+
+
+def _suggest_near_duplicates(df, types, cfg, report):
+    keys = [to_snake(k) for k in (cfg.get("near_duplicate_keys") or [])]
+    if keys:
+        missing = [k for k in keys if k not in df.columns]
+        if missing:
+            report.skip("R6", f"near_duplicate_keys column(s) not found: {', '.join(missing)}")
+            return
+        key_cols = keys
+    else:
+        if not any(types.get(c) == "id" for c in df.columns):
+            report.skip("R6", "near-duplicate check needs an ID column or near_duplicate_keys in config")
+            return
+        key_cols = [c for c in df.columns if types.get(c) != "id"]
+        if not key_cols:
+            return
+    near = int(df.duplicated(subset=key_cols, keep=False).sum() - df.duplicated(keep=False).sum())
+    if near > 0:
+        report.suggest("R6", "", f"{near} row(s) look like near-duplicates (same {', '.join(key_cols)}, "
+                                 "different elsewhere)")
 
 
 def _suggest_outliers(series, col, factor, report):

@@ -1,7 +1,15 @@
 # Auto Clean settings. Values here are the defaults used when a key is missing.
+mode: safe                 # safe | standard | custom
+disabled_steps: []         # step codes to switch off, e.g. [S7] (safe/standard modes only)
+blank_row_col:
+  drop: true               # S3
+near_duplicate_keys: []    # R6 compare columns; empty = all non-ID columns
+numeric_name_hints: [qty, quantity, units, amount, amt, total, price, sales, revenue, cost, count, score, age, rate, value, salary, marks, balance, weight, stock]
+boolean_name_hints: [active, paid, flag, enabled, verified, approved, valid, done, is, has, yes, ok]
 text:
   case: title              # title | upper | lower | none
   skip_types: [id]         # never change identifier/code columns
+  keep_upper: [NY, UK, USA, UAE, EU, US, IT, HR, GST, PAN, KYC, ATM, ID, CEO, CFO, SKU, UP, MP, TN, KA, DL, MH, GB]
 numeric_conversion_min_ratio: 0.9
 dates:
   target_format: "%Y-%m-%d"

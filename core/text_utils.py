@@ -74,13 +74,31 @@ def is_missing_token(value, tokens: Iterable[str]) -> bool:
     return isinstance(value, str) and value.strip().lower() in tokens
 
 
-def standardize_text_value(value, case: str = "title"):
+_WORD_RE = re.compile(r"[A-Za-z][A-Za-z']*")
+
+
+def title_case_text(text: str, keep_upper=()) -> str:
+    """Title-case words. Mixed-case words (iPhone, eBay) and words listed in keep_upper stay as written."""
+    keep = {str(k).upper() for k in keep_upper}
+
+    def fix(match: re.Match) -> str:
+        word = match.group(0)
+        if any(ch.islower() for ch in word) and any(ch.isupper() for ch in word[1:]):
+            return word
+        if word.isupper() and word in keep:
+            return word
+        return word.capitalize()
+
+    return _WORD_RE.sub(fix, text)
+
+
+def standardize_text_value(value, case: str = "title", keep_upper=()):
     """Trim, collapse inner spaces and apply the case rule. Non-text passes through."""
     if not isinstance(value, str):
         return value
     text = re.sub(r"\s+", " ", value).strip()
     if case == "title":
-        return text.title()
+        return title_case_text(text, keep_upper)
     if case == "upper":
         return text.upper()
     if case == "lower":
