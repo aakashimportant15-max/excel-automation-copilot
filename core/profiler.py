@@ -37,10 +37,13 @@ def detect_column_type(series: pd.Series, name, numeric_ratio: float = 0.9,
         return "text"
     strs = values.astype(str).str.strip()
 
+    # Yes/No values are a boolean even when the name says "phone" (phone_service).
+    # A 0/1-only column named like an identifier (pin_code, ref_no) stays an id.
+    binary_digits = strs.isin(["0", "1"]).all()
+    if strs.map(is_bool_word).all() and not (is_id_name(name) and binary_digits):
+        return "boolean"
     if is_id_name(name):
         return "id"
-    if strs.map(is_bool_word).all():
-        return "boolean"
     if strs.str.fullmatch(_CODE_RE).all():
         return "id"
     if strs.str.fullmatch(_EMAIL_RE).all():

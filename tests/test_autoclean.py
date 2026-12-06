@@ -366,3 +366,16 @@ def test_total_row_not_suggested_in_safe_mode():  # A3
     df = pd.DataFrame({"Item": ["Pens", "Total"], "Amount": [10, 30]})
     out, report = auto_clean(df, mode="safe")
     assert len(out) == 2 and not report.suggestions
+
+
+def test_phone_numbers_stay_id_and_unchanged():  # finding b
+    df = pd.DataFrame({
+        "phone": ["9876543210", "9123456780", "9988776655", "9000011111"],
+        "phone_service": ["Yes", "No", "Yes", "No"],
+    })
+    out, report = auto_clean(df, mode="safe")
+    assert list(out["phone"]) == list(df["phone"])
+    assert out["phone"].dtype == df["phone"].dtype
+    # Yes/No values are booleans even though the name contains "phone".
+    assert list(out["phone_service"]) == [True, False, True, False]
+    assert not any(s.column == "phone" for s in report.actions)
