@@ -29,6 +29,8 @@ from core.history import History
 FORMAT_VERSION = 1
 WORKFLOW_DIR = Path(__file__).resolve().parent.parent / "workflows"
 MAX_NAME = 80
+MAX_PURPOSE = 120
+MAX_NOTES = 500
 _SLUG_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,59}")
 _RESERVED = {"con", "prn", "aux", "nul"} | {f"{p}{i}" for p in ("com", "lpt") for i in range(1, 10)}
 
@@ -54,6 +56,8 @@ class Workflow:
     signature: dict[str, Any]
     dictionary: dict[str, dict[str, str]] = field(default_factory=dict)
     auto_clean: bool = True
+    purpose: str = ""
+    notes: str = ""
     path: Path | None = None
 
 
@@ -157,12 +161,22 @@ def _write_new(base: Path, base_slug: str, text: str) -> tuple[str, Path]:
     raise WorkflowError("Too many workflows with this name. Choose a different name.")
 
 
+def _text_field(value: Any, label: str, limit: int) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str) or len(value) > limit:
+        raise WorkflowError(f"{label} must be text of at most {limit} characters.")
+    return value.strip()
+
+
 def save_workflow(name: str, plan: list[dict], source_df: pd.DataFrame,
                   base_dir: str | Path | None = None, dictionary: dict | None = None,
-                  auto_clean: bool = True) -> Workflow:
+                  auto_clean: bool = True, purpose: str = "", notes: str = "") -> Workflow:
     """Validates the plan on the file it was built from, then writes a new workflow file."""
     if not isinstance(auto_clean, bool):
         raise WorkflowError("auto_clean must be true or false.")
+    purpose = _text_field(purpose, "Purpose", MAX_PURPOSE)
+    notes = _text_field(notes, "Notes", MAX_NOTES)
     if not isinstance(name, str) or not 0 < len(name.strip()) <= MAX_NAME:
         raise WorkflowError(f"Name must be 1 to {MAX_NAME} characters.")
     name = name.strip()
@@ -180,7 +194,7 @@ def save_workflow(name: str, plan: list[dict], source_df: pd.DataFrame,
     created = datetime.now(timezone.utc).isoformat(timespec="seconds")
     text = _dump({"format": FORMAT_VERSION, "name": name, "created": created,
                   "plan": plan, "signature": signature_of(source_df), "dictionary": dictionary,
-                  "auto_clean": auto_clean})
+                  "auto_clean": auto_clean, "purpose": purpose, "notes": notes})
     slug, _ = _write_new(_base(base_dir), base_slug, text)
     return load_workflow(slug, base_dir)
 
@@ -203,8 +217,13 @@ def _from_dict(data: Any, slug: str, path: Path) -> Workflow:
     auto = data.get("auto_clean", True)
     if not isinstance(auto, bool):
         raise WorkflowError(f"Workflow '{slug}' has a damaged auto_clean flag.")
+    try:  # files saved before purpose/notes existed simply have neither
+        purpose = _text_field(data.get("purpose"), "Purpose", MAX_PURPOSE)
+        notes = _text_field(data.get("notes"), "Notes", MAX_NOTES)
+    except WorkflowError as exc:
+        raise WorkflowError(f"Workflow '{slug}' has damaged purpose or notes: {exc}") from exc
     return Workflow(slug=slug, name=name, created=created, plan=plan, signature=sig,
-                    dictionary=dictionary, auto_clean=auto, path=path)
+                    dictionary=dictionary, auto_clean=auto, purpose=purpose, notes=notes, path=path)
 
 
 def load_workflow(slug: str, base_dir: str | Path | None = None) -> Workflow:

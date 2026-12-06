@@ -16,6 +16,12 @@ from core.script_gen import ScriptError, generate_script
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def project_root_env(monkeypatch):
+    """Generated scripts find the project through EXCEL_COPILOT_ROOT, not the current folder."""
+    monkeypatch.setenv("EXCEL_COPILOT_ROOT", str(ROOT))
+
+
 def sample_frame():
     return pd.DataFrame({
         "Region": ["north ", "South", "north", None, "East", "South"],
@@ -200,3 +206,30 @@ def test_non_plain_value_in_plan_is_refused():
 def test_more_invalid_plans_are_refused(plan):
     with pytest.raises(ScriptError):
         generate_script(plan, {"t": "x.csv"} if plan[0]["op"] == "merge" else None)
+
+
+def test_script_does_not_embed_project_path():
+    source = generate_script(PLAN_OPS)
+    assert repr(str(ROOT)) not in source and ROOT.as_posix() not in source
+
+
+def test_moved_script_finds_project_only_with_env_root(tmp_path, monkeypatch):
+    csv = tmp_path / "in.csv"
+    sample_frame().to_csv(csv, index=False)
+    moved = tmp_path / "elsewhere"
+    moved.mkdir()
+    script = moved / "clean.py"
+    script.write_text(generate_script([{"op": "drop_columns", "columns": ["Flag"]}]), encoding="utf-8")
+    out = tmp_path / "out.xlsx"
+
+    monkeypatch.delenv("EXCEL_COPILOT_ROOT")
+    lost = subprocess.run([sys.executable, str(script), str(csv), str(out)],
+                          capture_output=True, text=True, cwd=str(tmp_path), timeout=120)
+    assert lost.returncode == 1
+    assert "EXCEL_COPILOT_ROOT" in lost.stderr and not out.exists()
+
+    monkeypatch.setenv("EXCEL_COPILOT_ROOT", str(ROOT))
+    found = subprocess.run([sys.executable, str(script), str(csv), str(out)],
+                           capture_output=True, text=True, cwd=str(tmp_path), timeout=120)
+    assert found.returncode == 0, found.stderr
+    assert list(pd.read_excel(out, sheet_name="Cleaned").columns) == ["Region", "Sales", "Code", "Day"]

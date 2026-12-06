@@ -288,3 +288,43 @@ def test_damaged_auto_clean_flag_on_disk_is_refused(tmp_path):
     saved.path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(wf.WorkflowError, match="damaged auto_clean flag"):
         wf.load_workflow("sales-clean", tmp_path)
+
+
+def test_purpose_and_notes_are_saved_and_loaded(tmp_path):
+    saved = wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path,
+                             purpose=" Monthly sales ", notes="Check Pune rows")
+    assert saved.purpose == "Monthly sales" and saved.notes == "Check Pune rows"
+    loaded = wf.load_workflow("sales-clean", tmp_path)
+    assert loaded.purpose == "Monthly sales" and loaded.notes == "Check Pune rows"
+
+
+def test_purpose_and_notes_default_to_empty(tmp_path):
+    save(tmp_path)
+    loaded = wf.load_workflow("sales-clean", tmp_path)
+    assert loaded.purpose == "" and loaded.notes == ""
+
+
+def test_old_file_without_purpose_or_notes_still_loads(tmp_path):
+    saved = save(tmp_path)
+    data = json.loads(saved.path.read_text(encoding="utf-8"))
+    del data["purpose"], data["notes"]
+    saved.path.write_text(json.dumps(data), encoding="utf-8")
+    loaded = wf.load_workflow("sales-clean", tmp_path)
+    assert loaded.purpose == "" and loaded.notes == ""
+
+
+def test_too_long_purpose_or_notes_is_refused(tmp_path):
+    with pytest.raises(wf.WorkflowError, match="Purpose must be text of at most 120"):
+        wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path, purpose="p" * 121)
+    with pytest.raises(wf.WorkflowError, match="Notes must be text of at most 500"):
+        wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path, notes="n" * 501)
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_damaged_notes_on_disk_are_refused(tmp_path):
+    saved = save(tmp_path)
+    data = json.loads(saved.path.read_text(encoding="utf-8"))
+    data["notes"] = ["not", "text"]
+    saved.path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(wf.WorkflowError, match="damaged purpose or notes"):
+        wf.load_workflow("sales-clean", tmp_path)

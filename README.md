@@ -122,12 +122,11 @@ The benchmarks use synthetic files and hand-derived gold results. LLM metrics (f
 ## Known limitations
 
 - Auto Clean does not strip unit words (for example "4 pcs").
-- If a header cell is blank, the header row can be missed (`Name,,Qty`).
-- Auto Clean does not remove a TOTAL row; use `filter_rows` for that.
+- Auto Clean does not remove a TOTAL row. In Standard mode it is suggested (code `TOTAL`) and the user removes it with `filter_rows`.
 - Column names are cleaned to snake_case before later steps, so plans must use the new names.
 - Workflows cannot use `merge` yet, because the lookup table is not stored with the workflow.
-- Undo history is in memory only (last 20 states) and is lost when the app restarts.
-- A generated script embeds the absolute project path (`PROJECT_ROOT`) from the time it was generated, and imports `core/`. It runs only where that folder exists. Lookup files for `merge` are read as given, without Auto Clean.
+- Undo history is kept in the browser's Streamlit session only: the last 20 states, each a full copy of the table. Nothing is written to disk. It is lost on page refresh, when the session ends, or when the app restarts.
+- A generated script does not embed the project path. It finds the folder that holds `core/` from `EXCEL_COPILOT_ROOT`, or by searching its own folder and parents and the current folder. A script moved away from the project needs `EXCEL_COPILOT_ROOT` set. Lookup files for `merge` are read as given, without Auto Clean.
 - `describe_data` produces no code in the generated script.
 - `compare()` (period-to-period comparison) is in `core/describe.py` but not in the UI; it is a v1.1 item.
 - Only Python 3.13 is tested.

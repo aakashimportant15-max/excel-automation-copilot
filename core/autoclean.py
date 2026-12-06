@@ -24,6 +24,7 @@ MODES = ("safe", "standard", "custom")
 
 _WHOLE_RE = re.compile(r"[-+]?\d+")
 _BINARY_RE = re.compile(r"[01]")
+_TOTAL_RE = re.compile(r"^\s*(grand\s+|sub\s*)?total\s*:?\s*$", re.IGNORECASE)
 
 
 def auto_clean(df: pd.DataFrame, mode: str | None = None, steps: list[str] | None = None,
@@ -301,6 +302,20 @@ def _suggest_risky(df, types, cfg, report, risky):
 
     if "R6" in risky:
         _suggest_near_duplicates(df, types, cfg, report)
+    _suggest_total_rows(df, report)
+
+
+def _suggest_total_rows(df, report):
+    """Suggest (never remove) rows labelled Total or Subtotal that also carry a number."""
+    for col in df.columns:
+        if not _is_text(df[col]):
+            continue
+        for pos in np.flatnonzero(df[col].map(lambda v: isinstance(v, str) and bool(_TOTAL_RE.match(v)))):
+            row = df.iloc[pos]
+            has_number = any(parse_number(v) is not None for name, v in row.items() if name != col)
+            if has_number:
+                report.suggest("TOTAL", col, f"Data row {pos + 1} looks like a total row. Not removed: "
+                                             "delete it yourself if it is not data.")
 
 
 def _suggest_near_duplicates(df, types, cfg, report):

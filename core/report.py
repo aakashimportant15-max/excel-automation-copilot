@@ -33,7 +33,7 @@ class Action:
 
 @dataclass
 class Suggestion:
-    code: str       # R1..R6, the risky-step code from the blueprint
+    code: str       # R1..R6 (blueprint risky-step code) or TOTAL (A3)
     column: str
     message: str
 

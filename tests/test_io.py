@@ -113,6 +113,23 @@ def test_csv_with_title_line_before_header():
     assert list(df.columns) == ["Region", "Sales"]
 
 
+def test_blank_header_cell_does_not_make_first_data_row_the_header():  # A4
+    df = cio.read_table(b"Name,,Amount,City\nRam,5,100,Delhi\nSita,6,200,Pune\n", "blank.csv")
+    assert df.columns[0] == "Name" and list(df.columns[2:]) == ["Amount", "City"]
+    assert len(df) == 2 and df.iloc[0, 0] == "Ram"
+
+
+def test_xlsx_blank_header_cell_keeps_real_header():  # A4
+    data = _xlsx_bytes([["Name", None, "Amount"], ["Ram", "Red", 100], ["Sita", "Blue", 200]])
+    df = cio.read_table(data, "blank.xlsx")
+    assert df.columns[0] == "Name" and df.columns[2] == "Amount" and len(df) == 2
+
+
+def test_text_only_data_row_is_not_taken_as_header_when_header_has_blank():  # A4
+    df = cio.read_table(b"Name,,City\nRam,Red,Delhi\nSita,Blue,Pune\n", "blank2.csv")
+    assert df.columns[0] == "Name" and len(df) == 2
+
+
 def _vals(series):
     return [None if pd.isna(v) else v for v in series.tolist()]
 

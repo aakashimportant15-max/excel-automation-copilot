@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from core.profiler import is_id_name
-from core.text_utils import unique_names
+from core.text_utils import parse_number, unique_names
 
 SUPPORTED = (".csv", ".xlsx", ".xlsm")
 MAX_ROWS = 200_000
@@ -57,12 +57,17 @@ def _find_header(raw: pd.DataFrame) -> int:
     counts = raw.notna().sum(axis=1)
     if counts.max() == 0:
         return 0
-    width = max(2, 0.8 * counts.max())
+    width = max(2, 0.6 * counts.max())  # a header may leave a cell blank (A4)
     for idx, row in raw.iterrows():
         values = row.dropna()
-        if len(values) >= width and all(isinstance(v, str) for v in values):
+        if len(values) >= width and all(_is_header_text(v) for v in values):
             return int(idx)
     return 0
+
+
+def _is_header_text(value) -> bool:
+    """Header cells are text. A number, even as CSV text, marks a data row."""
+    return isinstance(value, str) and parse_number(value) is None
 
 
 def _decode(data: bytes) -> str:

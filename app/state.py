@@ -29,8 +29,8 @@ _DEFAULTS = (
     ("workflow_name", ""),      # name for this session's workflow, set when the session starts
     ("workflow_auto", True),    # Auto Clean flag used for this session
     ("clean_mode", "safe"),     # Auto Clean mode chosen on page 2
-    ("purpose", ""),            # optional, typed on page 2; shown in the top bar, not saved
-    ("notes", ""),              # optional, typed on page 2; not saved to the workflow file
+    ("purpose", ""),            # optional, typed on page 2; shown in the top bar and saved with the workflow
+    ("notes", ""),              # optional, typed on page 2; saved with the workflow
     ("delete_warning", ""),     # shown when a run was stopped by the row-delete gate
     ("export", None),           # (file name, bytes) of the last Excel export; cleared on any change
     ("preview_state", None),    # last preview, tied to the plan it was made for

@@ -345,3 +345,24 @@ def test_near_duplicate_check_needs_two_non_id_columns():  # E4c
     _, report = auto_clean(df, mode="standard")
     assert not any(s.code == "R6" for s in report.suggestions)
     assert any("two non-ID" in msg for col, msg in report.skipped)
+
+
+def test_total_row_is_suggested_but_never_removed():  # A3
+    df = pd.DataFrame({"Item": ["Pens", "Books", "Grand Total"], "Amount": [10, 20, 30]})
+    out, report = auto_clean(df, mode="standard")
+    assert len(out) == 3
+    assert out["item"].tolist()[-1] == "Grand Total"
+    hits = [s for s in report.suggestions if s.code == "TOTAL"]
+    assert len(hits) == 1 and hits[0].column == "item" and "Data row 3" in hits[0].message
+
+
+def test_total_word_without_numbers_is_not_suggested():  # A3
+    df = pd.DataFrame({"Item": ["Pens", "Books", "Total"], "Note": ["a", "b", "c"]})
+    _, report = auto_clean(df, mode="standard")
+    assert not any(s.code == "TOTAL" for s in report.suggestions)
+
+
+def test_total_row_not_suggested_in_safe_mode():  # A3
+    df = pd.DataFrame({"Item": ["Pens", "Total"], "Amount": [10, 30]})
+    out, report = auto_clean(df, mode="safe")
+    assert len(out) == 2 and not report.suggestions

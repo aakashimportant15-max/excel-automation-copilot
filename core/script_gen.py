@@ -18,7 +18,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import core
 from core.engine import validate_plan
 from core.explain import AUTO_CLEAN_FIRST_TEXT, explain_step
 from core.ops.expr import ExpressionError, validate_expression
@@ -331,6 +330,18 @@ def _comment(text: str) -> str:
     return "".join(ch if ch.isprintable() else " " for ch in text)
 
 
+_ROOT_FINDER = '''
+def find_project_root():
+    """Return the folder that holds core/: EXCEL_COPILOT_ROOT, then this file's folders."""
+    candidates = [Path(os.environ["EXCEL_COPILOT_ROOT"])] if os.environ.get("EXCEL_COPILOT_ROOT") else []
+    here = Path(__file__).resolve()
+    candidates += [here.parent, *here.parents, Path.cwd()]
+    for folder in candidates:
+        if (folder / "core" / "engine.py").is_file():
+            return str(folder.resolve())
+    sys.exit("Cannot find the project folder (the one that holds core/). Set EXCEL_COPILOT_ROOT.")
+'''
+
 _HELPERS = '''
 def need_columns(df, names):
     missing = [c for c in names if c not in df.columns]
@@ -432,9 +443,12 @@ def generate_script(plan: list[dict], lookups: dict[str, Any] | None = None,
         "",
         "Run:  python this_file.py INPUT OUTPUT.xlsx",
         "INPUT (.csv, .xlsx or .xlsm) is never changed. OUTPUT must be a new .xlsx file.",
+        "The script finds the project folder (the one that holds core/) itself. If you move this",
+        "file, set EXCEL_COPILOT_ROOT to that folder.",
         '"""',
         "",
         "import argparse",
+        "import os",
         "import re",
         "import sys",
         "from pathlib import Path",
@@ -445,7 +459,9 @@ def generate_script(plan: list[dict], lookups: dict[str, Any] | None = None,
     lines += [
         "import pandas as pd",
         "",
-        f"PROJECT_ROOT = {str(Path(core.__file__).resolve().parents[1])!r}",
+        _ROOT_FINDER,
+        "",
+        "PROJECT_ROOT = find_project_root()",
         f"LOOKUPS = {build.lookups!r}",
         f"AUTO_CLEAN_FIRST = {auto_clean_first!r}",
         "",

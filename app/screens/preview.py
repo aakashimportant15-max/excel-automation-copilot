@@ -98,7 +98,8 @@ def _save_box() -> None:
         base = state.base_for_workflow(st.session_state.raw, auto)
         try:
             saved = save_workflow(st.session_state.workflow_name or "Workflow", steps, source_df=base,
-                                  dictionary=st.session_state.dictionary, auto_clean=auto)
+                                  dictionary=st.session_state.dictionary, auto_clean=auto,
+                                  purpose=st.session_state.purpose, notes=st.session_state.notes)
         except (WorkflowError, ValueError) as exc:
             st.error(str(exc))
             return

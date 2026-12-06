@@ -39,7 +39,7 @@ def render() -> None:
         st.caption("Auto Clean OFF hai: file jaisi hai waisi hi use hogi.")
     purpose = st.text_input("Purpose (optional)", key="wf_purpose_box", max_chars=120,
                             placeholder="jaise Maheene ka sales report")
-    notes = st.text_area("Notes (optional, workflow file mein save nahi hota)", key="wf_notes_box", max_chars=500)
+    notes = st.text_area("Notes (optional, workflow file mein save hota hai)", key="wf_notes_box", max_chars=500)
 
     confirm = False
     if st.session_state.delete_warning:
@@ -119,5 +119,6 @@ def _run_saved(slug: str, *, mode: str, confirm: bool, purpose: str, notes: str)
         return
     batches = [workflow.plan] if workflow.plan else []
     state.store_result(working, report, history, batches)
-    _remember(name=workflow.name, auto=workflow.auto_clean, mode=mode, purpose=purpose, notes=notes)
+    _remember(name=workflow.name, auto=workflow.auto_clean, mode=mode,
+              purpose=purpose or workflow.purpose, notes=notes or workflow.notes)
     st.success(f"Workflow '{workflow.name}' chal gaya. Page 3 par report dekho.")

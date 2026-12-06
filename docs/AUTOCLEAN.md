@@ -50,7 +50,7 @@ autoclean.py 96%, report.py 84%.
 ## 4. Known limitations (accepted, documented)
 
 - Auto Clean does not strip unit words ("4 pcs" stays text). Users handle units with `standardize_text` or `change_dtype` in a plan.
-- The TOTAL row is not removed by Auto Clean. The user removes it with `filter_rows`.
+- The TOTAL row is not removed by Auto Clean. In Standard mode it is suggested (code `TOTAL`, A3) and the user removes it with `filter_rows`.
 - Single-column ambiguous dates are never guessed (by design; see R4).
 - Expression parsing for `add_column` is case-sensitive: after S1 renames "Amount" to `amount`, the expression must use `amount`.
 
