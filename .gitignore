@@ -5,4 +5,5 @@ __pycache__/
 .coverage
 directory_tree.txt
 workflows/
+data/real/
 !.github/workflows/

@@ -1,6 +1,6 @@
 # Excel Automation Copilot
 
-Offline tool for cleaning and transforming Excel and CSV files. No LLM, no network access, no telemetry. Status: the engine (Weeks 1–2), the Streamlit UI (Week 3), and packaging, benchmarks, and the offline proof (Week 4) are complete. Week 5 adds purpose and notes for workflows, a portable script path, TOTAL-row suggestions, a blank-header fix, and the docs. Results are in [docs/BENCHMARK.md](docs/BENCHMARK.md). The real-dataset case study and the time study are pending (see [docs/TIME_STUDY.md](docs/TIME_STUDY.md)).
+Offline tool for cleaning and transforming Excel and CSV files. No LLM, no network access, no telemetry. Status: the engine (Weeks 1–2), the Streamlit UI (Week 3), and packaging, benchmarks, and the offline proof (Week 4) are complete. Week 5 adds purpose and notes for workflows, a portable script path, TOTAL-row suggestions, a blank-header fix, and the docs. Results are in [docs/BENCHMARK.md](docs/BENCHMARK.md). A real-dataset case study (one public churn file, no gold labels) is in [docs/CASE_STUDY.md](docs/CASE_STUDY.md). The time study has no measurements yet (see [docs/TIME_STUDY.md](docs/TIME_STUDY.md)).
 
 ## What works now
 
@@ -80,7 +80,7 @@ if p.ok:
 ## Tests and benchmarks
 
 ```
-python -m pytest -q                              # 517 passed, 2 skipped
+python -m pytest -q                              # 525 passed, 2 skipped
 python -m pytest --cov=core --cov=app            # combined coverage 93%
 python scripts/verify_offline.py                 # offline check: PASS
 python benchmarks/run_benchmark.py               # B1: rewrites benchmarks/results.md and results.json
@@ -100,6 +100,10 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the tests with 
 | B2 plan validity and execution, 35 tasks | Valid 35/35; engine matches gold 35/35; script matches engine 35/35; unsafe plans blocked 15/15 |
 | B3 summary checks, 10 cases | Figures checked 218, hallucinated 0; dictionary lines correct 57/57; structure checks 40/40 |
 
+### Real-data check (not part of B1)
+
+[docs/CASE_STUDY.md](docs/CASE_STUDY.md) and [benchmarks/real_check.md](benchmarks/real_check.md) use one public file: Kaggle Telco Customer Churn, <https://www.kaggle.com/datasets/blastchar/telco-customer-churn>, license "Data files © Original Authors". The file is not committed. To repeat the steps, download it to `data/real/WA_Fn-UseC_-Telco-Customer-Churn.csv`. This check has no gold labels; its numbers are separate from B1.
+
 The benchmarks use synthetic files and hand-derived gold results. LLM metrics (first-attempt rate, fix loop, model size comparison) are not measured because no LLM is part of this build. Ollama is skipped by default and is not in `requirements.txt`.
 
 ## Layout
@@ -114,6 +118,7 @@ The benchmarks use synthetic files and hand-derived gold results. LLM metrics (f
 | `tests/` | Pytest suite |
 | `benchmarks/` | B1, B2, B3 generators, runners, inputs, gold files, and results |
 | `scripts/` | `run_local.ps1` (local run), `verify_offline.py` (offline check), `make_messy_files.py` (sample files in `data/messy/`) |
+| `data/real/` | Local real dataset for the case study (not committed) |
 | `docs/` | Architecture, operations, Auto Clean, workflows, benchmark, safety, UI audit, time study, and interview/demo notes |
 | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Container build and run |
 | `.github/workflows/ci.yml` | CI: tests, offline check, Docker build |
@@ -122,6 +127,8 @@ The benchmarks use synthetic files and hand-derived gold results. LLM metrics (f
 ## Known limitations
 
 - Auto Clean does not strip unit words (for example "4 pcs").
+- Columns that mix whole and decimal numbers stay float, so whole values are written as `44.0`. The values are equal. In the Telco check this was 716 cells (see [benchmarks/real_check.md](benchmarks/real_check.md)).
+- Acronym capitals are kept only for `DSL` (set in `config/autoclean.yaml`). There is no general all-caps rule.
 - Auto Clean does not remove a TOTAL row. In Standard mode it is suggested (code `TOTAL`) and the user removes it with `filter_rows`.
 - Column names are cleaned to snake_case before later steps, so plans must use the new names.
 - Workflows cannot use `merge` yet, because the lookup table is not stored with the workflow.
@@ -132,3 +139,7 @@ The benchmarks use synthetic files and hand-derived gold results. LLM metrics (f
 - Only Python 3.13 is tested.
 - Not in this build: LLM plan generation, Ollama, Excel Mode, folder watching, rapidfuzz, xlwings, and network features.
 - The blueprint's quality tools (ruff, black, pre-commit) are not installed or configured.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The Telco dataset is not part of this repository and keeps its own license (see above).
