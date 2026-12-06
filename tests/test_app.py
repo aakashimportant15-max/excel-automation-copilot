@@ -131,3 +131,43 @@ def test_saved_workflow_runs_on_new_file(tmp_path, monkeypatch):
     assert at.session_state["workflow_name"] == "Monthly Sales"
     assert len(at.session_state["working"]) == 7
     assert len(at.session_state["batches"]) == 1
+
+
+def test_library_page_shows_saved_workflow_explanation(tmp_path, monkeypatch):
+    from app import state
+    from app.screens import library as lib_page
+    from core import workflows as wf
+    from core.io import read_table
+
+    raw = read_table(SAMPLE.encode("utf-8"), filename="sample.csv")
+    saved = wf.save_workflow("Monthly Sales", [{"op": "drop_duplicates", "keep": "first"}],
+                             state.base_for_workflow(raw, True), base_dir=tmp_path,
+                             dictionary={"Amount": {"meaning": "Sale amount", "unit": "INR", "notes": ""}},
+                             auto_clean=True)
+    monkeypatch.setattr(lib_page, "list_workflows", lambda: wf.list_workflows(tmp_path))
+    monkeypatch.setattr(lib_page, "load_workflow", lambda slug: wf.load_workflow(slug, tmp_path))
+
+    at = _page("library").run()
+    assert not at.exception
+    assert at.session_state["library_pick"] == saved.slug
+    shown = [m.value for m in at.markdown]
+    assert "Auto Clean: ON" in shown
+    assert any(text.startswith("Step 2: Removes repeated rows") for text in shown)
+    assert any(h.value == "6. Workflows aur history" for h in at.header)
+
+
+def test_library_page_lists_session_batches(tmp_path, monkeypatch):
+    from app.screens import library as lib_page
+    from core import workflows as wf
+
+    monkeypatch.setattr(lib_page, "list_workflows", lambda: wf.list_workflows(tmp_path))
+    at = _page("custom").run()
+    at.selectbox(key="op_pick").select("drop_duplicates").run()
+    _button(at, "Plan mein jodo").click().run()
+    _button(at, "Preview dekho").click().run()
+    _button(at, "Approve karo aur chalao").click().run()
+
+    at = _go(at, "library")
+    assert not at.exception
+    assert any(h.value == "Is session ke changes" for h in at.subheader)
+    assert len(at.session_state["batches"]) == 1

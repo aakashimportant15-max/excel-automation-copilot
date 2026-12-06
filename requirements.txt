@@ -2,6 +2,7 @@ pandas==3.0.3
 numpy==2.4.4
 openpyxl==3.1.5
 PyYAML==6.0.3
+streamlit==1.65.0
 
 # dev / tests
 pytest==8.3.5
