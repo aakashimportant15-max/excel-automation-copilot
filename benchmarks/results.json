@@ -2,29 +2,29 @@
   "summary": {
     "files": 10,
     "issues_total": 57,
-    "fix_issues_pass": 36,
+    "fix_issues_pass": 37,
     "fix_issues_total": 37,
     "cell_recall_pct": 100.0,
-    "change_cells": 413,
-    "fixed_cells": 413,
+    "change_cells": 453,
+    "fixed_cells": 453,
     "wrong_cells": 0,
     "untouched_cells": 0,
-    "false_change_rate_pct": 0.84,
-    "false_changes": 8,
-    "unchanged_cells": 949,
+    "false_change_rate_pct": 0.0,
+    "false_changes": 0,
+    "unchanged_cells": 1009,
     "protected_false_changes": 0,
     "keep_issues_held": 14,
     "keep_issues_total": 14,
-    "suggest_issues_surfaced": 5,
+    "suggest_issues_surfaced": 6,
     "suggest_issues_total": 6,
-    "row_exact_files": 8,
-    "exact_files": 5,
+    "row_exact_files": 10,
+    "exact_files": 10,
     "idempotent_files": 10,
-    "types_ok_files": 5,
+    "types_ok_files": 10,
     "standard_matches_safe_files": 10,
-    "rows_missing": 11,
+    "rows_missing": 0,
     "rows_extra": 0,
-    "engine_ms_total": 460
+    "engine_ms_total": 872
   },
   "files": [
     {
@@ -93,7 +93,7 @@
       "standard_matches_safe": true,
       "idempotent": true,
       "idempotent_diff_cells": 0,
-      "types_ok": false,
+      "types_ok": true,
       "type_checks": {
         "customer_id": {
           "expected": "text",
@@ -113,7 +113,7 @@
         },
         "active": {
           "expected": "boolean",
-          "ok": false
+          "ok": true
         }
       },
       "exact": true,
@@ -182,7 +182,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 52
+      "ms": 186
     },
     {
       "name": "02_sales_text_numbers",
@@ -327,7 +327,7 @@
           "detail": "76/76 changed cells correct"
         }
       ],
-      "ms": 55
+      "ms": 151
     },
     {
       "name": "03_dates_mixed",
@@ -346,7 +346,7 @@
       "wrong_cells": 0,
       "untouched_cells": 0,
       "unchanged_cells": 66,
-      "false_changes": 5,
+      "false_changes": 0,
       "protected_false_changes": 0,
       "per_column": {
         "order_date": {
@@ -355,7 +355,7 @@
           "wrong": 0,
           "untouched": 0,
           "unchanged": 10,
-          "false": 5
+          "false": 0
         },
         "delivery_date": {
           "change": 2,
@@ -374,43 +374,7 @@
           "false": 0
         }
       },
-      "examples": [
-        {
-          "kind": "false_change",
-          "column": "order_date",
-          "raw": "2025-03-11",
-          "out": "2025-11-03",
-          "gold": "2025-03-11"
-        },
-        {
-          "kind": "false_change",
-          "column": "order_date",
-          "raw": "2025-05-04",
-          "out": "2025-04-05",
-          "gold": "2025-05-04"
-        },
-        {
-          "kind": "false_change",
-          "column": "order_date",
-          "raw": "2025-02-04",
-          "out": "2025-04-02",
-          "gold": "2025-02-04"
-        },
-        {
-          "kind": "false_change",
-          "column": "order_date",
-          "raw": "2025-02-06",
-          "out": "2025-06-02",
-          "gold": "2025-02-06"
-        },
-        {
-          "kind": "false_change",
-          "column": "order_date",
-          "raw": "2025-04-09",
-          "out": "2025-09-04",
-          "gold": "2025-04-09"
-        }
-      ],
+      "examples": [],
       "suggestions": [
         {
           "code": "R4",
@@ -436,7 +400,7 @@
           "ok": true
         }
       },
-      "exact": false,
+      "exact": true,
       "issues": [
         {
           "type": "mixed_dates",
@@ -460,7 +424,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 54
+      "ms": 102
     },
     {
       "name": "04_duplicates_heavy",
@@ -520,13 +484,13 @@
         {
           "code": "R6",
           "column": "",
-          "message": "4 row(s) look like near-duplicates (same name, city, phone, different elsewhere)"
+          "message": "4 row(s) look like near-duplicates (same name, city, different elsewhere)"
         }
       ],
       "standard_matches_safe": true,
       "idempotent": true,
       "idempotent_diff_cells": 0,
-      "types_ok": false,
+      "types_ok": true,
       "type_checks": {
         "customer_id": {
           "expected": "text",
@@ -542,7 +506,7 @@
         },
         "phone": {
           "expected": "text",
-          "ok": false
+          "ok": true
         }
       },
       "exact": true,
@@ -569,7 +533,7 @@
           "detail": "R6 suggested, values kept"
         }
       ],
-      "ms": 45
+      "ms": 114
     },
     {
       "name": "05_placeholders_blank",
@@ -588,7 +552,7 @@
       "wrong_cells": 0,
       "untouched_cells": 0,
       "unchanged_cells": 126,
-      "false_changes": 3,
+      "false_changes": 0,
       "protected_false_changes": 0,
       "per_column": {
         "employee_code": {
@@ -629,7 +593,7 @@
           "wrong": 0,
           "untouched": 0,
           "unchanged": 15,
-          "false": 3
+          "false": 0
         },
         "age": {
           "change": 2,
@@ -640,29 +604,7 @@
           "false": 0
         }
       },
-      "examples": [
-        {
-          "kind": "false_change",
-          "column": "remarks",
-          "raw": "Good performer",
-          "out": "Good Performer",
-          "gold": "Good performer"
-        },
-        {
-          "kind": "false_change",
-          "column": "remarks",
-          "raw": "On leave",
-          "out": "On Leave",
-          "gold": "On leave"
-        },
-        {
-          "kind": "false_change",
-          "column": "remarks",
-          "raw": "Needs training",
-          "out": "Needs Training",
-          "gold": "Needs training"
-        }
-      ],
+      "examples": [],
       "suggestions": [
         {
           "code": "R1",
@@ -710,7 +652,7 @@
           "ok": true
         }
       },
-      "exact": false,
+      "exact": true,
       "issues": [
         {
           "type": "placeholder",
@@ -751,8 +693,8 @@
           "type": "mostly_empty_column",
           "column": "remarks",
           "expect": "suggest",
-          "status": "fail",
-          "detail": "suggested, but values changed or column missing (3 cells)"
+          "status": "pass",
+          "detail": "R5 suggested, values kept"
         },
         {
           "type": "blank_column",
@@ -769,7 +711,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 74
+      "ms": 119
     },
     {
       "name": "06_duplicate_headers",
@@ -780,20 +722,14 @@
       "rows_missing": 0,
       "rows_extra": 0,
       "rows_exact": true,
-      "columns_exact": false,
-      "missing_columns": [
-        "phone_2",
-        "amount_2"
-      ],
-      "extra_columns": [
-        "phone_1",
-        "amount_1"
-      ],
+      "columns_exact": true,
+      "missing_columns": [],
+      "extra_columns": [],
       "change_cells": 38,
       "fixed_cells": 38,
       "wrong_cells": 0,
       "untouched_cells": 0,
-      "unchanged_cells": 52,
+      "unchanged_cells": 112,
       "false_changes": 0,
       "protected_false_changes": 0,
       "per_column": {
@@ -818,7 +754,7 @@
           "fixed": 0,
           "wrong": 0,
           "untouched": 0,
-          "unchanged": 0,
+          "unchanged": 30,
           "false": 0
         },
         "amount": {
@@ -834,7 +770,7 @@
           "fixed": 0,
           "wrong": 0,
           "untouched": 0,
-          "unchanged": 0,
+          "unchanged": 30,
           "false": 0
         }
       },
@@ -843,7 +779,7 @@
       "standard_matches_safe": true,
       "idempotent": true,
       "idempotent_diff_cells": 0,
-      "types_ok": false,
+      "types_ok": true,
       "type_checks": {
         "supplier": {
           "expected": "text",
@@ -851,21 +787,29 @@
         },
         "phone": {
           "expected": "text",
-          "ok": false
+          "ok": true
+        },
+        "phone_2": {
+          "expected": "text",
+          "ok": true
         },
         "amount": {
           "expected": "numeric",
           "ok": true
+        },
+        "amount_2": {
+          "expected": "numeric",
+          "ok": true
         }
       },
-      "exact": false,
+      "exact": true,
       "issues": [
         {
           "type": "duplicate_header",
           "column": "phone_2, amount_2",
           "expect": "fix",
-          "status": "fail",
-          "detail": "renamed header missing"
+          "status": "pass",
+          "detail": "duplicate headers renamed"
         },
         {
           "type": "case_mismatch",
@@ -889,7 +833,7 @@
           "detail": "30/30 changed cells correct"
         }
       ],
-      "ms": 25
+      "ms": 33
     },
     {
       "name": "07_ids_and_codes",
@@ -973,7 +917,7 @@
       "standard_matches_safe": true,
       "idempotent": true,
       "idempotent_diff_cells": 0,
-      "types_ok": false,
+      "types_ok": true,
       "type_checks": {
         "customer_id": {
           "expected": "text",
@@ -989,7 +933,7 @@
         },
         "ref": {
           "expected": "text",
-          "ok": false
+          "ok": true
         },
         "email": {
           "expected": "text",
@@ -1001,7 +945,7 @@
         },
         "phone": {
           "expected": "text",
-          "ok": false
+          "ok": true
         }
       },
       "exact": true,
@@ -1056,22 +1000,22 @@
           "detail": "unchanged"
         }
       ],
-      "ms": 40
+      "ms": 42
     },
     {
       "name": "08_booleans_flags",
       "description": "Yes/no-style flags with many spellings, a 0/1 column that is not a flag and must stay text, and placeholders inside boolean columns.",
       "rows_in": 30,
       "rows_expected": 30,
-      "rows_out": 20,
-      "rows_missing": 10,
+      "rows_out": 30,
+      "rows_missing": 0,
       "rows_extra": 0,
-      "rows_exact": false,
+      "rows_exact": true,
       "columns_exact": true,
       "missing_columns": [],
       "extra_columns": [],
-      "change_cells": 82,
-      "fixed_cells": 82,
+      "change_cells": 122,
+      "fixed_cells": 122,
       "wrong_cells": 0,
       "untouched_cells": 0,
       "unchanged_cells": 28,
@@ -1079,24 +1023,24 @@
       "protected_false_changes": 0,
       "per_column": {
         "active": {
-          "change": 20,
-          "fixed": 20,
+          "change": 30,
+          "fixed": 30,
           "wrong": 0,
           "untouched": 0,
           "unchanged": 0,
           "false": 0
         },
         "paid": {
-          "change": 20,
-          "fixed": 20,
+          "change": 30,
+          "fixed": 30,
           "wrong": 0,
           "untouched": 0,
           "unchanged": 0,
           "false": 0
         },
         "is_verified": {
-          "change": 20,
-          "fixed": 20,
+          "change": 30,
+          "fixed": 30,
           "wrong": 0,
           "untouched": 0,
           "unchanged": 0,
@@ -1111,8 +1055,8 @@
           "false": 0
         },
         "has_discount": {
-          "change": 20,
-          "fixed": 20,
+          "change": 30,
+          "fixed": 30,
           "wrong": 0,
           "untouched": 0,
           "unchanged": 0,
@@ -1124,7 +1068,7 @@
         {
           "code": "R1",
           "column": "level",
-          "message": "10.0% missing: choose fill (mean/median/mode) or leave blank"
+          "message": "6.7% missing: choose fill (mean/median/mode) or leave blank"
         },
         {
           "code": "R1",
@@ -1135,19 +1079,19 @@
       "standard_matches_safe": true,
       "idempotent": true,
       "idempotent_diff_cells": 0,
-      "types_ok": false,
+      "types_ok": true,
       "type_checks": {
         "active": {
           "expected": "boolean",
-          "ok": false
+          "ok": true
         },
         "paid": {
           "expected": "boolean",
-          "ok": false
+          "ok": true
         },
         "is_verified": {
           "expected": "boolean",
-          "ok": false
+          "ok": true
         },
         "level": {
           "expected": "text",
@@ -1158,35 +1102,35 @@
           "ok": true
         }
       },
-      "exact": false,
+      "exact": true,
       "issues": [
         {
           "type": "boolean_variants",
           "column": "active",
           "expect": "fix",
           "status": "pass",
-          "detail": "20/20 changed cells correct"
+          "detail": "30/30 changed cells correct"
         },
         {
           "type": "boolean_variants",
           "column": "paid",
           "expect": "fix",
           "status": "pass",
-          "detail": "20/20 changed cells correct"
+          "detail": "30/30 changed cells correct"
         },
         {
           "type": "boolean_variants",
           "column": "is_verified",
           "expect": "fix",
           "status": "pass",
-          "detail": "20/20 changed cells correct"
+          "detail": "30/30 changed cells correct"
         },
         {
           "type": "boolean_variants",
           "column": "has_discount",
           "expect": "fix",
           "status": "pass",
-          "detail": "20/20 changed cells correct"
+          "detail": "30/30 changed cells correct"
         },
         {
           "type": "boolean_0_1_text",
@@ -1207,10 +1151,10 @@
           "column": "has_discount",
           "expect": "fix",
           "status": "pass",
-          "detail": "20/20 changed cells correct"
+          "detail": "30/30 changed cells correct"
         }
       ],
-      "ms": 41
+      "ms": 53
     },
     {
       "name": "09_excel_layout",
@@ -1346,17 +1290,17 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 30
+      "ms": 36
     },
     {
       "name": "10_scores_mixed",
       "description": "Numeric outlier, a mixed percent/plain column that must be left alone, and two typos that must be suggested (not corrected).",
       "rows_in": 30,
       "rows_expected": 30,
-      "rows_out": 29,
-      "rows_missing": 1,
+      "rows_out": 30,
+      "rows_missing": 0,
       "rows_extra": 0,
-      "rows_exact": false,
+      "rows_exact": true,
       "columns_exact": true,
       "missing_columns": [],
       "extra_columns": [],
@@ -1441,7 +1385,7 @@
           "ok": true
         }
       },
-      "exact": false,
+      "exact": true,
       "issues": [
         {
           "type": "case_mismatch",
@@ -1479,7 +1423,7 @@
           "detail": "unchanged"
         }
       ],
-      "ms": 44
+      "ms": 36
     }
   ]
 }

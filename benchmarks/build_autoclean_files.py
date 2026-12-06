@@ -451,12 +451,18 @@ def booleans_flags() -> Bench:
         {"active": "boolean", "paid": "boolean", "is_verified": "boolean", "level": "text",
          "has_discount": "boolean"},
     )
+    seen = set()  # clean gold rows must be distinct, or S4 would remove them and the row count would drift
     for i in range(n):
-        a = rng.random() < 0.6
-        p = rng.random() < 0.5
-        v = rng.random() < 0.5
-        lvl = rng.choice([0, 1])
-        disc = rng.random() < 0.5
+        while True:
+            a = rng.random() < 0.6
+            p = rng.random() < 0.5
+            v = rng.random() < 0.5
+            lvl = rng.choice([0, 1])
+            disc = rng.random() < 0.5
+            key = (a, p, v, None if i in level_ph else lvl, None if i in disc_ph else disc)
+            if key not in seen:
+                break
+        seen.add(key)
         raw_active = rng.choice(["yes", "Y", "true", "1"] if a else ["no", "N", "false", "0"])
         raw_level, gold_level = ("NA", None) if i in level_ph else (str(lvl), str(lvl))
         if i in disc_ph:
@@ -527,6 +533,7 @@ def scores_mixed() -> Bench:
         {"region": "text", "score": "numeric", "tax": "text", "city": "text"},
     )
     lower_region, upper_region = {0, 4, 8}, {2, 6}
+    seen = set()  # gold rows must be distinct (see booleans_flags)
     for i in range(n):
         region = regions[i % 4]
         if i == 10:
@@ -538,9 +545,13 @@ def scores_mixed() -> Bench:
         else:
             raw_region = region
         gold_region = "Nortth" if i == 10 else region
-        score = 9999 if i == 17 else rng.randint(40, 95)
         tax = "18%" if i % 2 == 0 else "5"
         city = "Banglore" if i == 9 else cities[i % 4]
+        while True:
+            score = 9999 if i == 17 else rng.randint(40, 95)
+            if (gold_region, score, tax, city) not in seen:
+                break
+        seen.add((gold_region, score, tax, city))
         b.row([raw_region, score, tax, city], [gold_region, score, tax, city])
 
     b.issue("case_mismatch", "fix", len(lower_region) + len(upper_region), "region")

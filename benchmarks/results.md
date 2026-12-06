@@ -6,17 +6,17 @@
 
 | Metric | Result | Target / note |
 |---|---|---|
-| FALSE CHANGE RATE (cells that should stay, but changed) | 8 of 949 (0.84%) | lower is better |
+| FALSE CHANGE RATE (cells that should stay, but changed) | 0 of 1009 (0.0%) | lower is better |
 | Changes to protected columns (ID / code / email / keep-issues) | 0 | must be 0 |
-| Cell recall of injected fixes | 413 of 413 (100.0%) | |
-| Fix issues passed | 36 of 37 | |
+| Cell recall of injected fixes | 453 of 453 (100.0%) | |
+| Fix issues passed | 37 of 37 | |
 | Keep rules held (IDs, dates, mixed %, etc.) | 14 of 14 | must be all |
-| Suggest-only issues surfaced (R2-R6), values untouched | 5 of 6 | |
-| Files with exact row and column match | 8 of 10 rows, 5 of 10 fully exact | |
+| Suggest-only issues surfaced (R2-R6), values untouched | 6 of 6 | |
+| Files with exact row and column match | 10 of 10 rows, 10 of 10 fully exact | |
 | Idempotent (2nd run changes nothing) | 10 of 10 | must be all |
 | Standard mode leaves data same as safe mode | 10 of 10 | must be all |
-| Column type checks | 5 of 10 | |
-| Engine time, all files | 460 ms | |
+| Column type checks | 10 of 10 | |
+| Engine time, all files | 872 ms | |
 
 Metric definitions: cell recall counts raw cells that differ from gold and match gold after cleaning. FALSE CHANGE RATE counts raw cells that equal gold but were changed, divided by all such cells. Rows are matched by content, so row order does not matter. Ambiguous dates are not guessed: they must stay as in the input.
 
@@ -26,14 +26,14 @@ Metric definitions: cell recall counts raw cells that differ from gold and match
 |---|---|---|---|---|---|---|
 | 01_customers_basic | 35 / 30 / 30 | 71/71 | 0 | 6/6 fix | yes | yes |
 | 02_sales_text_numbers | 30 / 30 / 30 | 76/76 | 0 | 4/4 fix | yes | yes |
-| 03_dates_mixed | 32 / 30 / 30 | 24/24 | 5 | 2/2 fix | yes | no |
+| 03_dates_mixed | 32 / 30 / 30 | 24/24 | 0 | 2/2 fix | yes | yes |
 | 04_duplicates_heavy | 38 / 28 / 28 | 0/0 | 0 | 2/2 fix | yes | yes |
-| 05_placeholders_blank | 32 / 30 / 30 | 54/54 | 3 | 7/7 fix | yes | no |
-| 06_duplicate_headers | 30 / 30 / 30 | 38/38 | 0 | 2/3 fix | yes | no |
+| 05_placeholders_blank | 32 / 30 / 30 | 54/54 | 0 | 7/7 fix | yes | yes |
+| 06_duplicate_headers | 30 / 30 / 30 | 38/38 | 0 | 3/3 fix | yes | yes |
 | 07_ids_and_codes | 30 / 30 / 30 | 17/17 | 0 | 1/1 fix | yes | yes |
-| 08_booleans_flags | 30 / 30 / 20 | 82/82 | 0 | 6/6 fix | yes | no |
+| 08_booleans_flags | 30 / 30 / 30 | 122/122 | 0 | 6/6 fix | yes | yes |
 | 09_excel_layout | 31 / 30 / 30 | 46/46 | 0 | 5/5 fix | yes | yes |
-| 10_scores_mixed | 30 / 30 / 29 | 5/5 | 0 | 1/1 fix | yes | no |
+| 10_scores_mixed | 30 / 30 / 30 | 5/5 | 0 | 1/1 fix | yes | yes |
 
 ## Issue detail
 
@@ -64,10 +64,10 @@ Metric definitions: cell recall counts raw cells that differ from gold and match
 | 05_placeholders_blank | text_number | salary | fix | pass | 30/30 changed cells correct |
 | 05_placeholders_blank | placeholder | remarks | fix | pass | 15/15 changed cells correct |
 | 05_placeholders_blank | placeholder | age | fix | pass | 2/2 changed cells correct |
-| 05_placeholders_blank | mostly_empty_column | remarks | suggest | fail | suggested, but values changed or column missing (3 cells) |
+| 05_placeholders_blank | mostly_empty_column | remarks | suggest | pass | R5 suggested, values kept |
 | 05_placeholders_blank | blank_column | notes | fix | pass | blank column removed |
 | 05_placeholders_blank | blank_rows | - | fix | pass | row set matches gold |
-| 06_duplicate_headers | duplicate_header | phone_2, amount_2 | fix | fail | renamed header missing |
+| 06_duplicate_headers | duplicate_header | phone_2, amount_2 | fix | pass | duplicate headers renamed |
 | 06_duplicate_headers | case_mismatch | supplier | fix | pass | 8/8 changed cells correct |
 | 06_duplicate_headers | phone_as_text | phone | keep | pass | unchanged |
 | 06_duplicate_headers | text_number | amount | fix | pass | 30/30 changed cells correct |
@@ -78,13 +78,13 @@ Metric definitions: cell recall counts raw cells that differ from gold and match
 | 07_ids_and_codes | email_case | email | keep | pass | unchanged |
 | 07_ids_and_codes | case_mismatch | status | fix | pass | 17/17 changed cells correct |
 | 07_ids_and_codes | phone_as_text | phone | keep | pass | unchanged |
-| 08_booleans_flags | boolean_variants | active | fix | pass | 20/20 changed cells correct |
-| 08_booleans_flags | boolean_variants | paid | fix | pass | 20/20 changed cells correct |
-| 08_booleans_flags | boolean_variants | is_verified | fix | pass | 20/20 changed cells correct |
-| 08_booleans_flags | boolean_variants | has_discount | fix | pass | 20/20 changed cells correct |
+| 08_booleans_flags | boolean_variants | active | fix | pass | 30/30 changed cells correct |
+| 08_booleans_flags | boolean_variants | paid | fix | pass | 30/30 changed cells correct |
+| 08_booleans_flags | boolean_variants | is_verified | fix | pass | 30/30 changed cells correct |
+| 08_booleans_flags | boolean_variants | has_discount | fix | pass | 30/30 changed cells correct |
 | 08_booleans_flags | boolean_0_1_text | level | keep | pass | unchanged |
 | 08_booleans_flags | placeholder | level | fix | pass | 2/2 changed cells correct |
-| 08_booleans_flags | placeholder | has_discount | fix | pass | 20/20 changed cells correct |
+| 08_booleans_flags | placeholder | has_discount | fix | pass | 30/30 changed cells correct |
 | 09_excel_layout | title_rows | - | fix | pass | row set matches gold |
 | 09_excel_layout | case_mismatch | region | fix | pass | 16/16 changed cells correct |
 | 09_excel_layout | text_number | revenue | fix | pass | 30/30 changed cells correct |
@@ -103,11 +103,11 @@ Metric definitions: cell recall counts raw cells that differ from gold and match
 - 02_sales_text_numbers: R2 `total_amount`: 4 possible outlier(s) flagged; not removed
 - 02_sales_text_numbers: R6 `-`: 2 row(s) look like near-duplicates (same product, qty, unit_price, total_amount, different elsewhere)
 - 03_dates_mixed: R4 `delivery_date`: Day/month order unclear (e.g. '07/09/2025'): please confirm
-- 04_duplicates_heavy: R6 `-`: 4 row(s) look like near-duplicates (same name, city, phone, different elsewhere)
+- 04_duplicates_heavy: R6 `-`: 4 row(s) look like near-duplicates (same name, city, different elsewhere)
 - 05_placeholders_blank: R1 `department`: 20.0% missing: choose fill (mean/median/mode) or leave blank
 - 05_placeholders_blank: R1 `salary`: 10.0% missing: choose fill (mean/median/mode) or leave blank
 - 05_placeholders_blank: R5 `remarks`: 80% empty: consider dropping this column
-- 08_booleans_flags: R1 `level`: 10.0% missing: choose fill (mean/median/mode) or leave blank
+- 08_booleans_flags: R1 `level`: 6.7% missing: choose fill (mean/median/mode) or leave blank
 - 08_booleans_flags: R1 `has_discount`: 10.0% missing: choose fill (mean/median/mode) or leave blank
 - 10_scores_mixed: R3 `region`: Similar values 'North' and 'Nortth': merge into one?
 - 10_scores_mixed: R2 `score`: 1 possible outlier(s) flagged; not removed
@@ -115,21 +115,5 @@ Metric definitions: cell recall counts raw cells that differ from gold and match
 
 ## Examples of wrong results
 
-### 03_dates_mixed
-
-| Kind | Column | Raw | Output | Gold |
-|---|---|---|---|---|
-| false_change | order_date | 2025-03-11 | 2025-11-03 | 2025-03-11 |
-| false_change | order_date | 2025-05-04 | 2025-04-05 | 2025-05-04 |
-| false_change | order_date | 2025-02-04 | 2025-04-02 | 2025-02-04 |
-| false_change | order_date | 2025-02-06 | 2025-06-02 | 2025-02-06 |
-| false_change | order_date | 2025-04-09 | 2025-09-04 | 2025-04-09 |
-
-### 05_placeholders_blank
-
-| Kind | Column | Raw | Output | Gold |
-|---|---|---|---|---|
-| false_change | remarks | Good performer | Good Performer | Good performer |
-| false_change | remarks | On leave | On Leave | On leave |
-| false_change | remarks | Needs training | Needs Training | Needs training |
+None.
 
