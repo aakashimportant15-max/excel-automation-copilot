@@ -1,0 +1,67 @@
+Monthly Sales Report - Q1 2025
+Order Date,Region,Rep Name,Units,Unit Price,Discount %,Status
+2025-01-01,north ,priya sharma,2,"₹2,500",10 %,Paid
+2025-01-03,South,  Ravi Kumar ,35,"₹1,200",12.5%,Paid
+05-01-2025,North,amit  singh,15,"₹2,50,000",12.5%,paid 
+03/04/2025,South,amit  singh,35,"₹15,000",10 %,Pending
+09/01/2025,NORTH,Amit Singh,1,₹850,0%,paid 
+11-01-2025,South,  Ravi Kumar ,22,"₹1,200",5%,Pending
+13/01/2025,west,PRIYA SHARMA,39,"₹2,500",5%,Paid
+15-01-2025,NORTH,amit  singh,NA,"₹1,200",12.5%,Pending
+2025-01-17,NORTH,  Ravi Kumar ,5,"₹1,200",10 %,paid 
+19/01/2025,west,Amit Singh,25,"₹2,500",0%,paid 
+21-01-2025,East,priya sharma,14,"₹2,500",5%,Paid
+2025-01-23,NORTH,amit  singh,11,"₹15,000",0%,paid 
+,,,,,,
+2025-01-25,NORTH,PRIYA SHARMA,4,₹850,5%,Pending
+27-01-2025,west,PRIYA SHARMA,37,"₹2,500",10 %,N/A
+29/01/2025,north ,priya sharma,30,₹850,,Paid
+2025-01-31,South,Amit Singh,-,"₹15,000",12.5%,paid 
+02/02/2025,North,  Ravi Kumar ,9,"₹2,50,000",0%,Paid
+04-02-2025,North,PRIYA SHARMA,11,"₹15,000",12.5%,N/A
+2025-02-06,East,  Ravi Kumar ,30,"₹2,50,000",,Paid
+2025-02-08,North,Amit Singh,35,"₹2,500",,N/A
+10-02-2025,north ,amit  singh,1,"₹2,500",12.5%,Paid
+12/02/2025,north ,priya sharma,20,"₹2,50,000",12.5%,Pending
+2025-02-14,East,Amit Singh,35,"₹2,50,000",5%,N/A
+16-02-2025,North,priya sharma,NA,"₹2,500",10 %,Paid
+18/02/2025,East,priya sharma,6,"₹15,000",5%,paid 
+2025-02-20,East,amit  singh,36,₹850,,N/A
+22/02/2025,South,Amit Singh,35,₹850,,N/A
+24/02/2025,north ,  Ravi Kumar ,29,"₹1,200",10 %,Pending
+26-02-2025,north ,  Ravi Kumar ,36,₹850,12.5%,Paid
+2025-02-28,North,Amit Singh,4,₹850,5%,Paid
+21-01-2025,East,priya sharma,14,"₹2,500",5%,Paid
+10-02-2025,north ,amit  singh,1,"₹2,500",12.5%,Paid
+2025-03-02,East,priya sharma,18,"₹15,000",10 %,Paid
+2025-03-04,north ,  Ravi Kumar ,16,"₹15,000",0%,Paid
+2025-03-06,South,  Ravi Kumar ,23,"₹15,000",0%,Paid
+08-03-2025,north ,priya sharma,22,"₹1,200",10 %,Paid
+2025-03-10,South,priya sharma,28,₹850,,Paid
+2025-03-12,west,amit  singh,36,"₹1,200",5%,Paid
+14/03/2025,South,PRIYA SHARMA,16,₹850,0%,paid 
+,,,,,,
+16/03/2025,North,PRIYA SHARMA,4,₹850,0%,Pending
+18/03/2025,west,amit  singh,30,"₹2,500",0%,N/A
+20-03-2025,East,amit  singh,19,₹850,5%,Paid
+2025-03-22,South,amit  singh,4,"₹1,200",12.5%,Paid
+24-03-2025,North,amit  singh,33,"₹1,200",10 %,Paid
+2025-03-26,East,priya sharma,16,"₹15,000",5%,Paid
+11-01-2025,South,  Ravi Kumar ,22,"₹1,200",5%,Pending
+2025-03-28,west,amit  singh,40,"₹1,200",0%,Paid
+2025-03-30,north ,Amit Singh,17,₹850,,N/A
+05/06/2025,North,  Ravi Kumar ,20,"₹15,000",,N/A
+2025-04-03,East,priya sharma,37,"₹1,200",5%,Paid
+05-04-2025,NORTH,Amit Singh,23,"₹1,200",10 %,paid 
+2025-04-07,west,amit  singh,35,"₹2,500",12.5%,Paid
+2025-04-09,north ,Amit Singh,36,"₹2,500",5%,Paid
+11/04/2025,NORTH,amit  singh,36,₹850,,paid 
+2025-04-13,South,Amit Singh,14,"₹2,500",12.5%,Paid
+15-04-2025,North,Amit Singh,28,"₹2,500",5%,paid 
+2025-04-17,East,PRIYA SHARMA,17,₹850,0%,Paid
+19-04-2025,North,Amit Singh,5,₹850,12.5%,Paid
+2025-04-21,NORTH,Amit Singh,28,₹850,5%,Paid
+23/04/2025,NORTH,amit  singh,14,₹850,5%,N/A
+25/04/2025,north ,PRIYA SHARMA,10,₹850,10 %,Paid
+27-04-2025,NORTH,priya sharma,22,"₹15,000",10 %,Paid
+29-04-2025,north ,PRIYA SHARMA,3,"₹15,000",10 %,Pending
