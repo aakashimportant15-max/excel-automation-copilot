@@ -10,12 +10,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from core.profiler import is_id_name
 from core.text_utils import unique_names
 
 SUPPORTED = (".csv", ".xlsx", ".xlsm")
 MAX_ROWS = 200_000
 HEADER_SCAN_ROWS = 20
 _PLAIN_NUMBER = r"-?(?:0|[1-9]\d*)(?:\.\d+)?"  # no leading zeros
+_WHOLE_NUMBER = r"-?(?:0|[1-9]\d*)"
 _OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # encrypted OOXML files are OLE containers
 
 
@@ -79,12 +81,23 @@ def _read_csv(data: bytes) -> pd.DataFrame:
     # Read everything as text so pandas never drops leading zeros (phone, codes) or hides "NA".
     df = pd.read_csv(io.StringIO(text), header=0, skiprows=header, dtype=str,
                      keep_default_na=False, na_values=[""])
-    for col in df.columns:
-        values = df[col].dropna()
-        if len(values) and values.str.fullmatch(_PLAIN_NUMBER).all():
-            df[col] = pd.to_numeric(df[col])
-    df.columns = _fit_names(rows[header] if header < len(rows) else [], len(df.columns))
+    names = _fit_names(rows[header] if header < len(rows) else [], len(df.columns))
+    for i, name in enumerate(names):
+        df.isetitem(i, _typed_column(df.iloc[:, i], name))
+    df.columns = names
     return df
+
+
+def _typed_column(values: pd.Series, name) -> pd.Series:
+    """Plain numbers become numeric; ID-like headers (phone, PIN, ref) stay text. Whole numbers
+    become nullable integers, so a blank cell does not turn 5 into 5.0."""
+    present = values.dropna()
+    if not len(present) or is_id_name(name) or not present.str.fullmatch(_PLAIN_NUMBER).all():
+        return values
+    numbers = pd.to_numeric(values)
+    if present.str.fullmatch(_WHOLE_NUMBER).all():
+        return numbers.astype("Int64")
+    return numbers
 
 
 def _read_excel(data: bytes) -> pd.DataFrame:
@@ -94,6 +107,10 @@ def _read_excel(data: bytes) -> pd.DataFrame:
     df = pd.read_excel(io.BytesIO(data), sheet_name=0, header=header)
     head = pd.read_excel(io.BytesIO(data), sheet_name=0, header=None, nrows=header + 1)
     df.columns = _fit_names(head.iloc[header].tolist() if len(head) > header else [], len(df.columns))
+    for i in range(df.shape[1]):
+        column = df.iloc[:, i]
+        if pd.api.types.is_float_dtype(column) and column.notna().any() and (column.dropna() % 1 == 0).all():
+            df.isetitem(i, column.astype("Int64"))  # Excel gives 5.0 when a column has blanks
     return df
 
 

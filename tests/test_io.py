@@ -111,3 +111,29 @@ def test_csv_with_title_line_before_header():
     csv = b"Report title\nRegion,Sales\nNorth,100\nSouth,200\n"
     df = cio.read_table(csv, "titled.csv")
     assert list(df.columns) == ["Region", "Sales"]
+
+
+def _vals(series):
+    return [None if pd.isna(v) else v for v in series.tolist()]
+
+
+def test_identifier_columns_with_a_blank_stay_text_at_read_time():  # E4b
+    csv = b"Name,Phone,PIN Code,Amount\nA,9123456789,560001,5\nB,,560002,\nC,9988776655,,7\n"
+    df = cio.read_table(csv, "ids.csv")
+    assert _vals(df["Phone"]) == ["9123456789", None, "9988776655"]
+    assert _vals(df["PIN Code"]) == ["560001", "560002", None]
+    assert str(df["Amount"].dtype) == "Int64"
+    assert _vals(df["Amount"]) == [5, None, 7]
+
+
+def test_whole_number_column_with_blank_has_no_point_zero_in_csv_or_excel():  # E4b
+    csv = b"Qty,Price\n5,1.5\n,2.5\n7,\n"
+    df = cio.read_table(csv, "qty.csv")
+    assert str(df["Qty"].dtype) == "Int64"
+    assert _vals(df["Qty"]) == [5, None, 7]
+    assert df["Price"].tolist()[0] == 1.5
+
+    xlsx = _xlsx_bytes([["Qty"], [5], [None], [7]])
+    xdf = cio.read_table(xlsx, "qty.xlsx")
+    assert str(xdf["Qty"].dtype) == "Int64"
+    assert _vals(xdf["Qty"]) == [5, None, 7]

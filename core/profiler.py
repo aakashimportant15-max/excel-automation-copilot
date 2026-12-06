@@ -12,7 +12,12 @@ from core.text_utils import is_bool_word, parse_number
 COLUMN_TYPES = ("numeric", "categorical", "datetime", "id", "boolean", "text")
 
 # Names such as customer_id, invoice_no, country_code are identifiers, not quantities.
-_ID_NAME_RE = re.compile(r"(^|[_\s])(id|code|sku|pin|zip|postcode|phone|mobile|number|no)($|[_\s])", re.I)
+_ID_NAME_RE = re.compile(r"(^|[_\s])(id|code|sku|pin|zip|postcode|phone|mobile|number|no|ref|reference)($|[_\s])", re.I)
+
+
+def is_id_name(name) -> bool:
+    """True when a column name says it holds identifiers (customer_id, Phone, PIN Code, Ref)."""
+    return bool(_ID_NAME_RE.search(str(name)))
 # Letters and digits together, no spaces: AB123, P-0042, INV/2024/01.
 _CODE_RE = re.compile(r"^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9][A-Za-z0-9\-_/]*$")
 _EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")  # contact keys: never change case
@@ -32,7 +37,7 @@ def detect_column_type(series: pd.Series, name, numeric_ratio: float = 0.9,
         return "text"
     strs = values.astype(str).str.strip()
 
-    if _ID_NAME_RE.search(str(name)):
+    if is_id_name(name):
         return "id"
     if strs.map(is_bool_word).all():
         return "boolean"

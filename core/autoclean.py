@@ -179,6 +179,11 @@ def _convert_numbers(df, types, cfg, report):
     min_ratio = cfg["numeric_conversion_min_ratio"]
     for col in out.columns:
         kind = types.get(col)
+        if kind == "id" and _is_text(out[col]):
+            values = out[col].dropna()
+            if len(values) and values.astype(str).str.strip().str.fullmatch(_WHOLE_RE).all():
+                report.skip(col, "numeric-looking identifiers; kept as text")
+            continue
         if kind not in ("numeric", "boolean") or not _is_text(out[col]):
             continue
         values = out[col].dropna()
