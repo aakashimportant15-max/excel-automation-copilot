@@ -90,6 +90,11 @@ def test_is_bool_word():
     ("ABC", "lower", "abc"),
     ("  Keep  Case ", "none", "Keep Case"),
     (12, "title", 12),
+    # sentence case is deliberate wording: kept; all-lower / all-upper are fixed
+    ("Good performer", "title", "Good performer"),
+    ("On leave", "title", "On leave"),
+    ("amit sharma", "title", "Amit Sharma"),
+    ("ANJALI IYER", "title", "Anjali Iyer"),
 ])
 def test_standardize_text_value(value, case, expected):
     assert standardize_text_value(value, case) == expected

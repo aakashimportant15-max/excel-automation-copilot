@@ -92,13 +92,27 @@ def title_case_text(text: str, keep_upper=()) -> str:
     return _WORD_RE.sub(fix, text)
 
 
+def is_sentence_case(text: str) -> bool:
+    """'Good performer': capital first word, lower-case words after it. Treated as deliberate wording."""
+    words = text.split()
+    if len(words) < 2:
+        return False
+    first = words[0]
+    return (first[:1].isupper() and first[1:] == first[1:].lower()
+            and all(w == w.lower() for w in words[1:]))
+
+
 def standardize_text_value(value, case: str = "title", keep_upper=()):
-    """Trim, collapse inner spaces and apply the case rule. Non-text passes through."""
+    """Trim, collapse inner spaces and apply the case rule. Non-text passes through.
+
+    Title case leaves sentence-case values ('Good performer') as written; only all-lower,
+    all-upper or mixed-up values are title-cased.
+    """
     if not isinstance(value, str):
         return value
     text = re.sub(r"\s+", " ", value).strip()
     if case == "title":
-        return title_case_text(text, keep_upper)
+        return text if is_sentence_case(text) else title_case_text(text, keep_upper)
     if case == "upper":
         return text.upper()
     if case == "lower":
