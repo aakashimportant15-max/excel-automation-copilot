@@ -112,8 +112,10 @@ def same_frame(a: pd.DataFrame, b: pd.DataFrame):
 
 
 def type_ok(series: pd.Series, expected: str) -> bool:
+    if expected == "boolean":  # pandas counts bool as numeric, so check it first
+        return pd.api.types.is_bool_dtype(series) or bool(series.dropna().map(lambda v: isinstance(v, (bool, np.bool_))).all())
     if expected == "numeric":
-        return pd.api.types.is_numeric_dtype(series)
+        return pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_bool_dtype(series)
     if expected == "date":
         return pd.api.types.is_datetime64_any_dtype(series)
     return not pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_datetime64_any_dtype(series)
