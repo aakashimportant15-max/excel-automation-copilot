@@ -334,3 +334,14 @@ def test_outliers_are_not_suggested_for_code_columns():  # G2/G4
     _, report = auto_clean(df, mode="standard")
     assert not any("outlier" in s.message.lower() and "Ref" in s.message
                    for s in report.suggestions)
+
+
+def test_near_duplicate_check_needs_two_non_id_columns():  # E4c
+    # Only Status is a non-ID column, so "same status" would flag every row. No R6 suggestion.
+    df = pd.DataFrame({
+        "customer_id": [f"C{i}" for i in range(30)],
+        "status": ["Active", "Inactive"] * 15,
+    })
+    _, report = auto_clean(df, mode="standard")
+    assert not any(s.code == "R6" for s in report.suggestions)
+    assert any("two non-ID" in msg for col, msg in report.skipped)

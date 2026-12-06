@@ -315,7 +315,8 @@ def _suggest_near_duplicates(df, types, cfg, report):
             report.skip("R6", "near-duplicate check needs an ID column or near_duplicate_keys in config")
             return
         key_cols = [c for c in df.columns if types.get(c) != "id"]
-        if not key_cols:
+        if len(key_cols) < 2:
+            report.skip("R6", "fewer than two non-ID columns to compare")
             return
     near = int(df.duplicated(subset=key_cols, keep=False).sum() - df.duplicated(keep=False).sum())
     if near > 0:
