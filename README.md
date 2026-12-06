@@ -7,7 +7,7 @@ Offline engine for cleaning and transforming Excel and CSV files. It has no UI, 
 - **Read**: CSV and XLSX; UTF-8 (with BOM) then Latin-1 fallback; header row detection; merged Excel cells unmerged; 200,000-row cap. Blank rows and columns are removed by Auto Clean, not on read.
 - **Auto Clean**: safe steps S1–S8 run on a copy; risky steps R1–R6 are suggestions only. See [docs/AUTOCLEAN.md](docs/AUTOCLEAN.md).
 - **Plans**: 16 operations (filter, sort, merge, group summary, date parsing, type change, and more) with validation, preview, apply, and undo. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
-- **Safety rules**: see [docs/SAFETY.md](docs/SAFETY.md). One blueprint rule (row-delete confirmation above 30%) is not implemented yet.
+- **Safety rules**: see [docs/SAFETY.md](docs/SAFETY.md). Row deletes above 30% need confirmation (`max_delete_ratio`).
 
 ## Setup
 

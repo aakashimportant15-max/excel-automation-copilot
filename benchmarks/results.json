@@ -24,7 +24,7 @@
     "standard_matches_safe_files": 10,
     "rows_missing": 0,
     "rows_extra": 0,
-    "engine_ms_total": 872
+    "engine_ms_total": 605
   },
   "files": [
     {
@@ -182,7 +182,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 186
+      "ms": 87
     },
     {
       "name": "02_sales_text_numbers",
@@ -327,7 +327,7 @@
           "detail": "76/76 changed cells correct"
         }
       ],
-      "ms": 151
+      "ms": 67
     },
     {
       "name": "03_dates_mixed",
@@ -424,7 +424,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 102
+      "ms": 73
     },
     {
       "name": "04_duplicates_heavy",
@@ -533,7 +533,7 @@
           "detail": "R6 suggested, values kept"
         }
       ],
-      "ms": 114
+      "ms": 53
     },
     {
       "name": "05_placeholders_blank",
@@ -711,7 +711,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 119
+      "ms": 95
     },
     {
       "name": "06_duplicate_headers",
@@ -833,7 +833,7 @@
           "detail": "30/30 changed cells correct"
         }
       ],
-      "ms": 33
+      "ms": 48
     },
     {
       "name": "07_ids_and_codes",
@@ -1000,7 +1000,7 @@
           "detail": "unchanged"
         }
       ],
-      "ms": 42
+      "ms": 46
     },
     {
       "name": "08_booleans_flags",
@@ -1154,7 +1154,7 @@
           "detail": "30/30 changed cells correct"
         }
       ],
-      "ms": 53
+      "ms": 51
     },
     {
       "name": "09_excel_layout",
@@ -1290,7 +1290,7 @@
           "detail": "row set matches gold"
         }
       ],
-      "ms": 36
+      "ms": 32
     },
     {
       "name": "10_scores_mixed",
@@ -1423,7 +1423,7 @@
           "detail": "unchanged"
         }
       ],
-      "ms": 36
+      "ms": 53
     }
   ]
 }

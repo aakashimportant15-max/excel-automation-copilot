@@ -8,12 +8,16 @@ import yaml
 
 CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "autoclean.yaml"
 
+# A change that removes more than this share of rows needs confirm_large_delete=True (blueprint section 17)
+DEFAULT_MAX_DELETE_RATIO = 0.30
+
 # Abbreviations kept in capitals by title-case (edit config/autoclean.yaml to add more)
 KEEP_UPPER = ("NY", "UK", "USA", "UAE", "EU", "US", "IT", "HR", "GST", "PAN", "KYC", "ATM", "ID",
               "CEO", "CFO", "SKU", "UP", "MP", "TN", "KA", "DL", "MH", "GB")
 
 DEFAULTS: dict = {
     "mode": "safe",                      # safe | standard | custom (used when auto_clean gets no mode)
+    "max_delete_ratio": DEFAULT_MAX_DELETE_RATIO,
     "disabled_steps": [],                # e.g. ["S7"]: switch off safe/standard steps by code
     "blank_row_col": {"drop": True},     # S3: remove completely blank rows/columns
     "near_duplicate_keys": [],           # R6: columns to compare; empty = all non-ID columns

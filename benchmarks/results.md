@@ -16,7 +16,7 @@
 | Idempotent (2nd run changes nothing) | 10 of 10 | must be all |
 | Standard mode leaves data same as safe mode | 10 of 10 | must be all |
 | Column type checks | 10 of 10 | |
-| Engine time, all files | 872 ms | |
+| Engine time, all files | 605 ms | |
 
 Metric definitions: cell recall counts raw cells that differ from gold and match gold after cleaning. FALSE CHANGE RATE counts raw cells that equal gold but were changed, divided by all such cells. Rows are matched by content, so row order does not matter. Ambiguous dates are not guessed: they must stay as in the input.
 

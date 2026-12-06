@@ -11,7 +11,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from core.config import load_config
+from core.config import DEFAULT_MAX_DELETE_RATIO, load_config
 from core.dates import analyse_dates
 from core.profiler import detect_column_types
 from core.report import CleanReport
@@ -54,7 +54,8 @@ def auto_clean(df: pd.DataFrame, mode: str | None = None, steps: list[str] | Non
         chosen = set(SAFE_STEPS) - disabled
         risky = (set(RISKY_STEPS) if mode == "standard" else set()) - disabled
 
-    report = CleanReport(rows_before=len(df), cols_before=df.shape[1])
+    report = CleanReport(rows_before=len(df), cols_before=df.shape[1],
+                         delete_limit=float(cfg.get("max_delete_ratio", DEFAULT_MAX_DELETE_RATIO)))
     out = df.copy()
     tokens = {str(t).strip().lower() for t in cfg["missing_tokens"]}
 

@@ -11,8 +11,24 @@ from typing import Any
 
 import pandas as pd
 
+from core.autoclean import auto_clean
+from core.config import DEFAULT_MAX_DELETE_RATIO, load_config
 from core.history import History
 from core.ops.transforms import SPECS
+from core.report import delete_ratio, delete_warning
+
+
+class LargeDeleteError(RuntimeError):
+    """A change removes more rows than max_delete_ratio and was not confirmed with confirm_large_delete=True."""
+
+
+def delete_limit(config: dict | None = None) -> float:
+    """max_delete_ratio from config (default 0.30). Must be above 0 and at most 1."""
+    cfg = config or load_config()
+    value = float(cfg.get("max_delete_ratio", DEFAULT_MAX_DELETE_RATIO))
+    if not 0 < value <= 1:
+        raise ValueError("max_delete_ratio must be above 0 and at most 1")
+    return value
 
 
 class PlanError(ValueError):
@@ -32,6 +48,8 @@ class Preview:
     error: str = ""
     outputs: dict[str, Any] = field(default_factory=dict)
     diff: dict[str, Any] = field(default_factory=dict)
+    needs_confirm: bool = False
+    warning: str = ""
 
 
 def validate_plan(plan: Any) -> list[str]:
@@ -94,20 +112,52 @@ def _diff(before: pd.DataFrame, after: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-def preview(df: pd.DataFrame, plan: list[dict], tables=None, sample_rows: int = 5) -> Preview:
-    """Dry run. Never changes df. Returns the result sample and a diff for the user to approve."""
+def preview(df: pd.DataFrame, plan: list[dict], tables=None, sample_rows: int = 5,
+            config: dict | None = None) -> Preview:
+    """Dry run. Never changes df. Returns the result sample and a diff for the user to approve.
+
+    needs_confirm is True when the plan removes more rows than max_delete_ratio.
+    """
     try:
         result, outputs = run_plan(df, plan, tables)
     except PlanError as exc:
         return Preview(ok=False, error=str(exc))
+    limit = delete_limit(config)
+    rows_before, rows_after = len(df), len(result)
+    too_many = delete_ratio(rows_before, rows_after) > limit
     return Preview(ok=True, result=result.head(sample_rows), outputs=outputs,
-                   diff=_diff(df, result))
+                   diff=_diff(df, result), needs_confirm=too_many,
+                   warning=delete_warning(rows_before, rows_after, limit) if too_many else "")
+
+
+def _check_delete(rows_before: int, rows_after: int, limit: float, confirmed: bool) -> None:
+    if delete_ratio(rows_before, rows_after) > limit and not confirmed:
+        raise LargeDeleteError(delete_warning(rows_before, rows_after, limit))
 
 
 def apply_plan(df: pd.DataFrame, plan: list[dict], history: History | None = None,
-               tables=None, label: str = "plan") -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Applies an approved plan. Pushes the previous state to history so it can be undone."""
+               tables=None, label: str = "plan", confirm_large_delete: bool = False,
+               config: dict | None = None) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Applies an approved plan. Pushes the previous state to history so it can be undone.
+
+    Raises LargeDeleteError before anything is committed when the plan removes more rows than
+    max_delete_ratio and confirm_large_delete is False. df and history are left unchanged then.
+    """
     result, outputs = run_plan(df, plan, tables)
+    _check_delete(len(df), len(result), delete_limit(config), confirm_large_delete)
     if history is not None:
         history.push(label, df)
     return result, outputs
+
+
+def apply_auto_clean(df: pd.DataFrame, history: History | None = None, mode: str | None = None,
+                     config: dict | None = None, confirm_large_delete: bool = False):
+    """Runs Auto Clean on a copy and commits it only if the row-delete gate passes.
+
+    Returns (cleaned_copy, CleanReport). The gate uses the same limit as apply_plan.
+    """
+    cleaned, report = auto_clean(df, mode=mode, config=config)
+    _check_delete(report.rows_before, report.rows_after, report.delete_limit, confirm_large_delete)
+    if history is not None:
+        history.push("auto clean", df)
+    return cleaned, report

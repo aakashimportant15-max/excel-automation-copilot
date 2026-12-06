@@ -15,6 +15,7 @@ What the engine guarantees today, with the code that enforces each point. Items 
 | Size cap: 200,000 rows | `read_table` raises `ValueError` above `MAX_ROWS` | `core/io.py` |
 | LLM or user text is never executed | Expressions go through an AST whitelist (columns, numbers, `+ - * /`, brackets). `eval`, `exec` and `import` are rejected. | `ops/expr.py` |
 | Plans are checked before they run | Static validation (operation whitelist, argument checks); plans run on a copy | `core/engine.py`, `ops/transforms.py` |
+| Row deletes above 30% need confirmation | `preview` sets `needs_confirm`; `apply_plan` and `apply_auto_clean` raise `LargeDeleteError` (nothing committed) unless `confirm_large_delete=True`. Limit is `max_delete_ratio` in `config/autoclean.yaml` (0 < value ≤ 1). Counts only in the message. `run_plan` on its own does not check (it returns a result, it does not commit). | `core/engine.py`, `core/report.py`, `config/autoclean.yaml` (tests: `tests/test_delete_gate.py`) |
 | Undo for applied changes | `apply_plan` pushes the previous state to `History` (in memory, last 20 states) | `core/engine.py`, `core/history.py` |
 | No network access | No `socket`, `requests`, `urllib`, `http`, `subprocess`, or `os.system` imports in `core/` or `ops/` | grep, verified for Week 2 |
 | No telemetry | No telemetry code in `core/` or `ops/` | grep, verified for Week 2 |
@@ -28,7 +29,6 @@ What the engine guarantees today, with the code that enforces each point. Items 
 
 ## Not implemented
 
-- **Row-delete confirmation above 30%** (blueprint section 17). Nothing in `core/` or `ops/` checks what share of rows a plan or Auto Clean removes. This must be added before any UI allows applying row deletions.
 - **Output path check in `write_workbook`.** `write_workbook` writes to whatever path it receives. Overwrite protection relies on `output_path`, so callers must use it.
 - **Settings-level safeguards** from the blueprint (for example `dates.ask_if_ambiguous`) are not in the config yet. Ambiguous dates are always skipped and reported.
 

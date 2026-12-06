@@ -1,6 +1,7 @@
 # Auto Clean settings. Values here are the defaults used when a key is missing.
 mode: safe                 # safe | standard | custom
 disabled_steps: []         # step codes to switch off, e.g. [S7] (safe/standard modes only)
+max_delete_ratio: 0.30     # a change removing more rows than this needs confirm_large_delete (Week 3 Part A)
 blank_row_col:
   drop: true               # S3
 near_duplicate_keys: []    # R6 compare columns; empty = all non-ID columns (needs an ID column)
