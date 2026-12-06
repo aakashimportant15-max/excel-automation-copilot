@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 _DMY_RE = re.compile(r"^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})$")
+_YMD_RE = re.compile(r"^\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2}")  # year first: order is never ambiguous
 
 
 @dataclass
@@ -40,5 +41,13 @@ def analyse_dates(values: pd.Series) -> DateAnalysis:
         example = strs[differs].iloc[0] if differs.any() else strs[has_parts].iloc[0]
         return DateAnalysis(0.0, True, example, False, empty)
 
-    parsed = pd.to_datetime(strs, format="mixed", dayfirst=day_first, errors="coerce")
+    # Year-first values are parsed with dayfirst=False: pandas would otherwise swap day and month
+    # in "2025-03-11" when the column also has day-first values.
+    year_first = strs.str.match(_YMD_RE)
+    pieces = []
+    if year_first.any():
+        pieces.append(pd.to_datetime(strs[year_first], format="mixed", dayfirst=False, errors="coerce"))
+    if (~year_first).any():
+        pieces.append(pd.to_datetime(strs[~year_first], format="mixed", dayfirst=day_first, errors="coerce"))
+    parsed = pd.concat(pieces).reindex(strs.index)
     return DateAnalysis(float(parsed.notna().mean()), False, None, day_first, parsed)

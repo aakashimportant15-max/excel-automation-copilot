@@ -48,6 +48,18 @@ def test_dates_unified_to_real_dates():
     assert any(a.step == "S6" for a in report.actions)
 
 
+def test_year_first_dates_keep_their_month_when_column_has_day_first_values():
+    # Regression: '2025-03-11' used to become 2025-11-03 because the column also held '19/03/2025'.
+    from core.dates import analyse_dates
+
+    res = analyse_dates(pd.Series(['2025-03-11', '19/03/2025', '2025-05-04', '2025-02-06']))
+    assert not res.ambiguous
+    assert res.parsed.tolist() == [
+        pd.Timestamp('2025-03-11'), pd.Timestamp('2025-03-19'),
+        pd.Timestamp('2025-05-04'), pd.Timestamp('2025-02-06'),
+    ]
+
+
 def test_report_counts_rows_and_columns():
     _, report = auto_clean(messy())
     assert (report.rows_before, report.cols_before) == (4, 6)
