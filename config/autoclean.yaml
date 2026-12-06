@@ -1,0 +1,14 @@
+# Auto Clean settings. Values here are the defaults used when a key is missing.
+text:
+  case: title              # title | upper | lower | none
+  skip_types: [id]         # never change identifier/code columns
+numeric_conversion_min_ratio: 0.9
+dates:
+  target_format: "%Y-%m-%d"
+  min_ratio: 0.9
+missing_tokens: ["NA", "N/A", "-", "null", "none", "nan", ""]
+suggest_only:
+  missing_pct_suggest: 5       # R1: fill/leave decision above this %
+  missing_pct_drop: 70         # R5: drop-column suggestion above this %
+  outlier_iqr_factor: 1.5      # R2
+  fuzzy_match_pct: 90          # R3

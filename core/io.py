@@ -1,0 +1,129 @@
+"""Read uploaded CSV/Excel files and write the cleaned workbook. Originals are never changed."""
+
+from __future__ import annotations
+
+import io
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+from core.text_utils import unique_names
+
+SUPPORTED = (".csv", ".xlsx", ".xlsm")
+MAX_ROWS = 200_000
+HEADER_SCAN_ROWS = 20
+_OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # encrypted OOXML files are OLE containers
+
+
+def read_table(source: str | Path | bytes, filename: str | None = None,
+               max_rows: int = MAX_ROWS) -> pd.DataFrame:
+    if isinstance(source, (str, Path)):
+        path = Path(source)
+        filename = filename or path.name
+        data = path.read_bytes()
+    else:
+        data = source
+    suffix = Path(filename or "").suffix.lower()
+    if suffix not in SUPPORTED:
+        raise ValueError(f"Unsupported file type '{suffix or '?'}'. Use CSV or XLSX "
+                         "(save old .xls files as .xlsx first).")
+    if suffix != ".csv" and data[:8] == _OLE_MAGIC:
+        raise ValueError(f"'{filename}' is password-protected or encrypted. Remove the password "
+                         "in Excel (File > Info > Protect Workbook) and upload it again.")
+    try:
+        if suffix == ".csv":
+            df = _read_csv(data)
+        else:
+            df = _read_excel(data)
+    except ValueError:
+        raise
+    except Exception as exc:  # corrupt file, unsupported workbook, etc.
+        raise ValueError(f"Could not read '{filename}': {exc}") from exc
+    if len(df) > max_rows:
+        raise ValueError(f"'{filename}' has {len(df):,} rows; the limit is {max_rows:,}. "
+                         "Split the file or filter it before cleaning.")
+    df.columns = _clean_headers(df.columns)
+    return df
+
+
+def _find_header(raw: pd.DataFrame) -> int:
+    """Row index of the header: first early row that has (almost) every column filled with text."""
+    counts = raw.notna().sum(axis=1)
+    if counts.max() == 0:
+        return 0
+    width = max(2, 0.8 * counts.max())
+    for idx, row in raw.iterrows():
+        values = row.dropna()
+        if len(values) >= width and all(isinstance(v, str) for v in values):
+            return int(idx)
+    return 0
+
+
+def _read_csv(data: bytes) -> pd.DataFrame:
+    def read(**kwargs):
+        try:
+            return pd.read_csv(io.BytesIO(data), encoding="utf-8-sig", **kwargs)
+        except UnicodeDecodeError:
+            return pd.read_csv(io.BytesIO(data), encoding="latin-1", **kwargs)
+
+    raw = read(header=None, nrows=HEADER_SCAN_ROWS, dtype=str)
+    header = _find_header(raw)
+    return read(header=0, skiprows=header) if header else read(header=0)
+
+
+def _read_excel(data: bytes) -> pd.DataFrame:
+    raw = pd.read_excel(io.BytesIO(data), sheet_name=0, header=None, nrows=HEADER_SCAN_ROWS)
+    header = _find_header(raw)
+    data = _unmerge_cells(data)
+    return pd.read_excel(io.BytesIO(data), sheet_name=0, header=header)
+
+
+def _unmerge_cells(data: bytes) -> bytes:
+    """Copy each merged cell's value into every cell it covers, so pandas sees the value on each row."""
+    from openpyxl import load_workbook
+
+    wb = load_workbook(io.BytesIO(data))
+    ws = wb.worksheets[0]
+    ranges = list(ws.merged_cells.ranges)
+    if not ranges:
+        return data
+    for rng in ranges:
+        top_left = ws.cell(rng.min_row, rng.min_col).value
+        ws.unmerge_cells(str(rng))
+        for row in ws.iter_rows(min_row=rng.min_row, max_row=rng.max_row,
+                                min_col=rng.min_col, max_col=rng.max_col):
+            for cell in row:
+                cell.value = top_left
+    out = io.BytesIO()
+    wb.save(out)
+    return out.getvalue()
+
+
+def _clean_headers(columns) -> list[str]:
+    names = []
+    for i, col in enumerate(columns, start=1):
+        text = "" if col is None or (isinstance(col, float) and pd.isna(col)) else str(col).strip()
+        names.append(text or f"column_{i}")
+    return unique_names(names)
+
+
+def output_path(out_dir: str | Path, source_name: str) -> Path:
+    """<name>_cleaned_<YYYY-MM-DD>.xlsx, with _2, _3... instead of overwriting."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"{Path(source_name).stem}_cleaned_{date.today():%Y-%m-%d}"
+    candidate = out_dir / f"{stem}.xlsx"
+    counter = 2
+    while candidate.exists():
+        candidate = out_dir / f"{stem}_{counter}.xlsx"
+        counter += 1
+    return candidate
+
+
+def write_workbook(path: Path, df: pd.DataFrame, extra_sheets: dict[str, pd.DataFrame]) -> Path:
+    with pd.ExcelWriter(path, engine="openpyxl") as writer:
+        df.to_excel(writer, sheet_name="Cleaned", index=False)
+        for name, sheet in extra_sheets.items():
+            sheet.to_excel(writer, sheet_name=name[:31], index=False)
+    return path
