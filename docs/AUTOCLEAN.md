@@ -25,7 +25,7 @@ autoclean.py 96%, report.py 84%.
 | S8 Placeholders | Tokens → blank, text columns only | `missing_tokens: [NA, N/A, -, null, none, nan, ""]` | Done | `_placeholder_to_blank` | `test_autoclean.py` | `-` inside a text-number column becomes blank, so S5 can then convert the column. |
 | Modes | safe / standard / custom; safe runs S1–S8 only; standard adds R1–R6 as suggestions; custom runs a chosen step list | `mode`, `steps` | Partial | `auto_clean` | `test_autoclean.py` | Custom mode works (`test_custom_mode_runs_only_chosen_steps`). Unknown step codes are not validated (G7). |
 | Run on copy | Input is never changed; output is a new frame | none | Done | `auto_clean` | `test_autoclean.py`, `test_engine.py` | Source frame unchanged (asserted in tests). |
-| Idempotency | Running Auto Clean on its own output produces no further changes | none | Done in probe, **no test** | — | **Missing test (G5)** | Probe: `auto_clean(auto_clean(df)) == auto_clean(df)` on the messy frame; second run has no actions. |
+| Idempotency | Running Auto Clean on its own output produces no further changes | none | `tests/test_autoclean.py` | — | Fixed (G5) | `test_second_run_is_idempotent_and_says_file_already_clean`: second run has no actions and shows "File already clean." |
 
 ## 2. Risky steps (suggestions only, never applied)
 
@@ -45,7 +45,7 @@ autoclean.py 96%, report.py 84%.
 | Cleaning report | Counts per step, rename map, skipped columns with reason, suggestions, "file already clean" message | Partial | `core/report.py` | Counts, renames, and suggestions are reported. The skipped-ID reason is **not** reported (G8). No "already clean" message is asserted in tests (G5). report.py coverage 84%. |
 | Rename map | Old → new names shown to the user | Done (report) | `report.py` | Confirmation workflow is Week 3. |
 | Config file | `config/autoclean.yaml` with defaults fallback | Partial | `core/config.py`, `config/autoclean.yaml` | Blueprint sample (6.6) vs code. Present and honored: `text.case`, `text.skip_types`, `numeric_conversion_min_ratio`, `dates.target_format`, `dates.min_ratio`, `missing_tokens`. Blueprint key names that differ in code: `suggest_only.missing_values_over_pct` → `missing_pct_suggest`, `drop_column_if_missing_over_pct` → `missing_pct_drop`, `fuzzy_match_threshold` → `fuzzy_match_pct`. **Missing from YAML:** `mode`, `column_names.{case, strip_special}`, `text.{trim, collapse_spaces}` (always on, not configurable), `blank_row_col.drop`, `duplicates.exact_only`, `dates.ask_if_ambiguous`, `suggest_only.outlier_method` (IQR is hard-coded). `text.skip_types` is `[id]` only; the blueprint lists `[id, code]` (G4). Step toggles are not read from YAML (G7). |
-| Undo after Auto Clean | Undo restores the exact pre-clean state | Partial | `engine.py`, `history.py` | Undo is tested for plan apply (`test_engine.py`). **No test runs `auto_clean` through the engine and then undoes it (G5).** |
+| Undo after Auto Clean | Undo restores the exact pre-clean state | Done | `engine.py`, `history.py` | `test_undo_after_auto_clean_restores_original_data` runs `auto_clean` through `apply_plan` and undoes it (G5). |
 
 ## 4. Known limitations (accepted, documented)
 

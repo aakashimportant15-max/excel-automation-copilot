@@ -1,6 +1,6 @@
 # Excel Automation Copilot
 
-Offline tool for cleaning and transforming Excel and CSV files. No LLM, no network access, no telemetry. Week 4 status: the engine (Weeks 1–2), the Streamlit UI (Week 3), and packaging, benchmarks, and the offline proof (Week 4) are complete. Results are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+Offline tool for cleaning and transforming Excel and CSV files. No LLM, no network access, no telemetry. Status: the engine (Weeks 1–2), the Streamlit UI (Week 3), and packaging, benchmarks, and the offline proof (Week 4) are complete. Week 5 adds purpose and notes for workflows, a portable script path, TOTAL-row suggestions, a blank-header fix, and the docs. Results are in [docs/BENCHMARK.md](docs/BENCHMARK.md). The real-dataset case study and the time study are pending (see [docs/TIME_STUDY.md](docs/TIME_STUDY.md)).
 
 ## What works now
 
@@ -45,7 +45,7 @@ Then open http://127.0.0.1:8501. Saved workflows are kept in `./workflows` on th
 Pages (in order):
 
 1. **Upload**: load a CSV or XLSX file. The original is never changed.
-2. **Setup**: enter a workflow name, choose Auto Clean ON or OFF, pick Safe or Standard mode, and optionally add a purpose and notes (the purpose and notes are not saved yet). Or run a saved workflow on this file. Saved workflows are checked against the file's columns before any step runs.
+2. **Setup**: enter a workflow name, choose Auto Clean ON or OFF, pick Safe or Standard mode, and optionally add a purpose and notes (saved with the workflow). Or run a saved workflow on this file. Saved workflows are checked against the file's columns before any step runs.
 3. **Cleaning report**: what Auto Clean changed, what it only suggests (risky items are never applied), and the rename map.
 4. **Step Builder**: add steps one at a time and see the generated plan.
 5. **Preview and approve**: preview the plan, then approve it. Deleting more than 30% of rows needs a checkbox. Approving runs on a copy and can be undone.
@@ -80,8 +80,8 @@ if p.ok:
 ## Tests and benchmarks
 
 ```
-python -m pytest -q                              # 504 passed, 2 skipped
-python -m pytest --cov=core --cov=app            # combined coverage 93%; core alone 96%
+python -m pytest -q                              # 517 passed, 2 skipped
+python -m pytest --cov=core --cov=app            # combined coverage 93%
 python scripts/verify_offline.py                 # offline check: PASS
 python benchmarks/run_benchmark.py               # B1: rewrites benchmarks/results.md and results.json
 python benchmarks/run_b2.py                      # B2: rewrites benchmarks/b2_results.*
@@ -114,7 +114,7 @@ The benchmarks use synthetic files and hand-derived gold results. LLM metrics (f
 | `tests/` | Pytest suite |
 | `benchmarks/` | B1, B2, B3 generators, runners, inputs, gold files, and results |
 | `scripts/` | `run_local.ps1` (local run), `verify_offline.py` (offline check), `make_messy_files.py` (sample files in `data/messy/`) |
-| `docs/` | Operations, Auto Clean, benchmark, safety, and UI audit docs |
+| `docs/` | Architecture, operations, Auto Clean, workflows, benchmark, safety, UI audit, time study, and interview/demo notes |
 | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Container build and run |
 | `.github/workflows/ci.yml` | CI: tests, offline check, Docker build |
 | `.streamlit/config.toml` | Streamlit settings (usage stats off) |
