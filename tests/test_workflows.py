@@ -232,3 +232,33 @@ def test_write_gives_up_after_many_taken_names(tmp_path, monkeypatch):
     monkeypatch.setattr(wf, "open", always_taken, raising=False)
     with pytest.raises(wf.WorkflowError, match="Too many"):
         save(tmp_path)
+
+
+def test_dictionary_is_saved_and_loaded(tmp_path):
+    dictionary = {"Amount": {"meaning": "Sale value", "unit": "INR", "notes": ""}, "Flag": {}}
+    saved = wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path,
+                             dictionary=dictionary)
+    assert saved.dictionary == {"Amount": {"meaning": "Sale value", "unit": "INR", "notes": ""}}
+    loaded = wf.load_workflow("sales-clean", tmp_path)
+    assert loaded.dictionary == saved.dictionary
+
+
+def test_workflow_without_dictionary_loads_with_empty_one(tmp_path):
+    save(tmp_path)
+    assert wf.load_workflow("sales-clean", tmp_path).dictionary == {}
+
+
+def test_invalid_dictionary_is_refused_on_save(tmp_path):
+    with pytest.raises(wf.WorkflowError, match="Unknown fields for column 'Amount'"):
+        wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path,
+                         dictionary={"Amount": {"colour": "red"}})
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_invalid_dictionary_on_disk_is_refused_on_load(tmp_path):
+    saved = save(tmp_path)
+    data = json.loads(saved.path.read_text(encoding="utf-8"))
+    data["dictionary"] = {"Amount": {"meaning": 5}}
+    saved.path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(wf.WorkflowError, match="has an invalid dictionary"):
+        wf.load_workflow("sales-clean", tmp_path)

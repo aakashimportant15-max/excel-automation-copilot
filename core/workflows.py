@@ -22,6 +22,7 @@ from typing import Any
 
 import pandas as pd
 
+from core.data_dictionary import DictionaryError, clean_dictionary
 from core.engine import PlanError, apply_plan, run_plan, validate_plan
 from core.history import History
 
@@ -51,6 +52,7 @@ class Workflow:
     created: str
     plan: list[dict]
     signature: dict[str, Any]
+    dictionary: dict[str, dict[str, str]] = field(default_factory=dict)
     path: Path | None = None
 
 
@@ -155,7 +157,7 @@ def _write_new(base: Path, base_slug: str, text: str) -> tuple[str, Path]:
 
 
 def save_workflow(name: str, plan: list[dict], source_df: pd.DataFrame,
-                  base_dir: str | Path | None = None) -> Workflow:
+                  base_dir: str | Path | None = None, dictionary: dict | None = None) -> Workflow:
     """Validates the plan on the file it was built from, then writes a new workflow file."""
     if not isinstance(name, str) or not 0 < len(name.strip()) <= MAX_NAME:
         raise WorkflowError(f"Name must be 1 to {MAX_NAME} characters.")
@@ -166,10 +168,14 @@ def save_workflow(name: str, plan: list[dict], source_df: pd.DataFrame,
         raise PlanError(None, "plan", errors[0])
     if any(step.get("op") == "merge" for step in plan):
         raise WorkflowError("Workflows cannot use 'merge' yet: it needs a lookup table, which is not stored.")
+    try:
+        dictionary = clean_dictionary(dictionary)
+    except DictionaryError as exc:
+        raise WorkflowError(str(exc)) from exc
     run_plan(source_df, plan)  # the plan must work on the file it is saved from
     created = datetime.now(timezone.utc).isoformat(timespec="seconds")
     text = _dump({"format": FORMAT_VERSION, "name": name, "created": created,
-                  "plan": plan, "signature": signature_of(source_df)})
+                  "plan": plan, "signature": signature_of(source_df), "dictionary": dictionary})
     slug, _ = _write_new(_base(base_dir), base_slug, text)
     return load_workflow(slug, base_dir)
 
@@ -185,7 +191,12 @@ def _from_dict(data: Any, slug: str, path: Path) -> Workflow:
     errors = validate_plan(plan)
     if errors:
         raise WorkflowError(f"Workflow '{slug}' has an invalid plan: {errors[0]}")
-    return Workflow(slug=slug, name=name, created=created, plan=plan, signature=sig, path=path)
+    try:
+        dictionary = clean_dictionary(data.get("dictionary", {}))
+    except DictionaryError as exc:
+        raise WorkflowError(f"Workflow '{slug}' has an invalid dictionary: {exc}") from exc
+    return Workflow(slug=slug, name=name, created=created, plan=plan, signature=sig,
+                    dictionary=dictionary, path=path)
 
 
 def load_workflow(slug: str, base_dir: str | Path | None = None) -> Workflow:
