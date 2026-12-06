@@ -88,6 +88,7 @@ Caveats:
 
 - The cell totals are not strictly like-for-like. Files 08 and 10 were regenerated (E8) so that gold rows are unique, which changed their cell counts. The FALSE CHANGE denominator therefore changed too.
 - Engine time rose from 460 ms to 872 ms. The cause was not profiled; it is still under a second for all 10 files.
+- This table is the Week 2 result. The Week 5 fixes (a–d) were re-run on B1 (`benchmarks/results.md`): 0 of 1009 false changes, 453 of 453 cell recall, 37 of 37 fix issues, 14 of 14 keep rules, 6 of 6 suggest-only issues. Engine time in that run was 700 ms (timing only, not profiled).
 - Fixes that changed the engine: E1 year-first dates, E2 repeated headers, E3 title case wording, E4 date unification, E5 ID-like headers at read time, E6 R6 two-column rule. E7 corrected the grader only. E8 corrected the generator only.
 
 ## Not measured

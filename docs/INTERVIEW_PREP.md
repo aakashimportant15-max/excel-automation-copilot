@@ -48,13 +48,13 @@ refresh or restart. The docs say so. Writing undo to disk was out of scope.
 
 **What would you do next?**
 1. Measure time saved with the timer template and report the median and range.
-2. Run Auto Clean on a real public dataset and report the false-change result separately from the synthetic benchmark.
+2. Run Auto Clean on more real public datasets. So far there is one file (Telco churn, no gold labels), reported separately from the synthetic benchmark.
 3. Store lookup tables so workflows can use `merge`.
 4. Test on Python versions other than 3.13.
 
 ## Weak spots to be ready to admit
 
-- Only synthetic benchmarks so far; the real-dataset case study is pending.
+- B1–B3 use synthetic data. The real-data work is one case study on one public churn file (no gold labels) and a 20-cell manual spot-check.
 - Time saved is not measured yet.
 - Auto Clean does not strip unit words ("4 pcs" stays text).
 - Column names are renamed to snake_case before later steps, so plans must use the new names.
