@@ -208,7 +208,11 @@ def _convert_numbers(df, types, cfg, report):
         if has_pct and has_plain:
             report.skip(col, "mixes '%' values with plain numbers; left as-is to avoid a wrong scale")
             continue
-        out[col] = out[col].map(_to_number_or_keep)
+        converted_col = out[col].map(_to_number_or_keep)
+        if strs.str.fullmatch(_WHOLE_RE).all():
+            # Whole numbers only: Int64 keeps blanks as <NA> and avoids '44.0' in CSV text
+            converted_col = converted_col.astype("Int64")
+        out[col] = converted_col
         converted = int(ok.sum())
         msg = f"'{col}': {converted} text value(s) converted to numbers"
         if has_pct:

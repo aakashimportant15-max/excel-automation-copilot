@@ -248,6 +248,15 @@ def test_whole_number_text_with_quantity_name_becomes_integer():  # G2
     assert out["qty"].tolist() == [1, 2, 3, 4, 5]
 
 
+def test_whole_number_column_with_blanks_becomes_integer_not_float():  # finding d
+    df = pd.DataFrame({"Qty": ["3", "44", None, "12"], "Item": ["a", "b", "c", "d"]})
+    out, _ = auto_clean(df)
+    assert str(out["qty"].dtype) == "Int64"
+    assert out["qty"].tolist()[:2] == [3, 44]
+    assert pd.isna(out["qty"].iloc[2])
+    assert "44.0" not in out.to_csv(index=False)
+
+
 def test_numeric_looking_codes_stay_text_and_are_reported():  # G2
     df = pd.DataFrame({"Ref": ["1001", "1002", "1003", "1004", "1005"]})
     out, report = auto_clean(df)
