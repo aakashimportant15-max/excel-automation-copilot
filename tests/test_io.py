@@ -91,6 +91,16 @@ def test_write_workbook_creates_file(tmp_path):
     assert pd.read_excel(target, sheet_name="Log")["b"].tolist() == [3]
 
 
+def test_csv_keeps_leading_zeros_and_placeholders_as_text():
+    csv = b"Code,Phone,Qty,Note\n007,09876543210,3,NA\n008,08123456789,4,\n"
+    df = cio.read_table(csv, "codes.csv")
+    assert df["Phone"].tolist() == ["09876543210", "08123456789"]
+    assert df["Code"].tolist() == ["007", "008"]
+    assert df["Note"].iloc[0] == "NA"
+    assert df["Note"].isna().iloc[1]
+    assert pd.api.types.is_numeric_dtype(df["Qty"])
+
+
 def test_csv_with_title_line_before_header():
     csv = b"Report title\nRegion,Sales\nNorth,100\nSouth,200\n"
     df = cio.read_table(csv, "titled.csv")

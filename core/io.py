@@ -15,6 +15,7 @@ from core.text_utils import unique_names
 SUPPORTED = (".csv", ".xlsx", ".xlsm")
 MAX_ROWS = 200_000
 HEADER_SCAN_ROWS = 20
+_PLAIN_NUMBER = r"-?(?:0|[1-9]\d*)(?:\.\d+)?"  # no leading zeros
 _OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # encrypted OOXML files are OLE containers
 
 
@@ -75,7 +76,14 @@ def _read_csv(data: bytes) -> pd.DataFrame:
     scan = itertools.islice(csv.reader(io.StringIO(text)), HEADER_SCAN_ROWS)
     raw = pd.DataFrame([[v if v != "" else None for v in row] for row in scan], dtype=object)
     header = _find_header(raw)
-    return pd.read_csv(io.StringIO(text), header=0, skiprows=header)
+    # Read everything as text so pandas never drops leading zeros (phone, codes) or hides "NA".
+    df = pd.read_csv(io.StringIO(text), header=0, skiprows=header, dtype=str,
+                     keep_default_na=False, na_values=[""])
+    for col in df.columns:
+        values = df[col].dropna()
+        if len(values) and values.str.fullmatch(_PLAIN_NUMBER).all():
+            df[col] = pd.to_numeric(df[col])
+    return df
 
 
 def _read_excel(data: bytes) -> pd.DataFrame:
