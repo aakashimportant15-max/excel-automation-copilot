@@ -1,0 +1,495 @@
+{
+  "summary": {
+    "cases": 10,
+    "cases_passed": 10,
+    "numbers_checked": 218,
+    "numbers_matched": 218,
+    "hallucinated_figures": 0,
+    "hallucination_rate_pct": 0.0,
+    "pandas_figures_expected": 218,
+    "pandas_figures_found": 218,
+    "recall_pct": 100.0,
+    "unchecked_lines": 2,
+    "dictionary_columns": 57,
+    "dictionary_correct": 57,
+    "structure_checks": 40,
+    "structure_correct": 40,
+    "source_unchanged": true
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "title": "orders, no dictionary",
+      "passed": true,
+      "rows": 37,
+      "columns": 10,
+      "numbers_checked": 39,
+      "numbers_matched": 39,
+      "hallucinated": [],
+      "figures_expected": 39,
+      "figures_found": 39,
+      "missing": [],
+      "dict_columns": 10,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "category",
+            "product",
+            "region"
+          ],
+          "got": [
+            "category",
+            "product",
+            "region"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [
+            "quantity",
+            "unit_price"
+          ],
+          "got": [
+            "quantity",
+            "unit_price"
+          ],
+          "ok": true
+        },
+        "trend": {
+          "expected": "quantity",
+          "got": [
+            "quantity"
+          ],
+          "ok": true
+        },
+        "dates": {
+          "expected": "order_date",
+          "got": true,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S02",
+      "title": "orders, with dictionary",
+      "passed": true,
+      "rows": 37,
+      "columns": 10,
+      "numbers_checked": 39,
+      "numbers_matched": 39,
+      "hallucinated": [],
+      "figures_expected": 39,
+      "figures_found": 39,
+      "missing": [],
+      "dict_columns": 10,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "category",
+            "product",
+            "region"
+          ],
+          "got": [
+            "category",
+            "product",
+            "region"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [
+            "quantity",
+            "unit_price"
+          ],
+          "got": [
+            "quantity",
+            "unit_price"
+          ],
+          "ok": true
+        },
+        "trend": {
+          "expected": "quantity",
+          "got": [
+            "quantity"
+          ],
+          "ok": true
+        },
+        "dates": {
+          "expected": "order_date",
+          "got": true,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S03",
+      "title": "orders, first 20 rows (Jan and Feb)",
+      "passed": true,
+      "rows": 20,
+      "columns": 10,
+      "numbers_checked": 38,
+      "numbers_matched": 38,
+      "hallucinated": [],
+      "figures_expected": 38,
+      "figures_found": 38,
+      "missing": [],
+      "dict_columns": 10,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "customer",
+            "product",
+            "region"
+          ],
+          "got": [
+            "customer",
+            "product",
+            "region"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [
+            "unit_price"
+          ],
+          "got": [
+            "unit_price"
+          ],
+          "ok": true
+        },
+        "trend": {
+          "expected": "quantity",
+          "got": [
+            "quantity"
+          ],
+          "ok": true
+        },
+        "dates": {
+          "expected": "order_date",
+          "got": true,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S04",
+      "title": "regions with dictionary",
+      "passed": true,
+      "rows": 4,
+      "columns": 2,
+      "numbers_checked": 9,
+      "numbers_matched": 9,
+      "hallucinated": [],
+      "figures_expected": 9,
+      "figures_found": 9,
+      "missing": [],
+      "dict_columns": 2,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "manager_name",
+            "region"
+          ],
+          "got": [
+            "manager_name",
+            "region"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [],
+          "got": [],
+          "ok": true
+        },
+        "trend": {
+          "expected": null,
+          "got": [],
+          "ok": true
+        },
+        "dates": {
+          "expected": null,
+          "got": false,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S05",
+      "title": "customers (gold 01)",
+      "passed": true,
+      "rows": 30,
+      "columns": 5,
+      "numbers_checked": 6,
+      "numbers_matched": 6,
+      "hallucinated": [],
+      "figures_expected": 6,
+      "figures_found": 6,
+      "missing": [],
+      "dict_columns": 5,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "city"
+          ],
+          "got": [
+            "city"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [],
+          "got": [],
+          "ok": true
+        },
+        "trend": {
+          "expected": null,
+          "got": [],
+          "ok": true
+        },
+        "dates": {
+          "expected": null,
+          "got": false,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S06",
+      "title": "sales with text numbers (gold 02)",
+      "passed": true,
+      "rows": 30,
+      "columns": 5,
+      "numbers_checked": 26,
+      "numbers_matched": 26,
+      "hallucinated": [],
+      "figures_expected": 26,
+      "figures_found": 26,
+      "missing": [],
+      "dict_columns": 5,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "product"
+          ],
+          "got": [
+            "product"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [
+            "total_amount",
+            "unit_price"
+          ],
+          "got": [
+            "total_amount",
+            "unit_price"
+          ],
+          "ok": true
+        },
+        "trend": {
+          "expected": null,
+          "got": [],
+          "ok": true
+        },
+        "dates": {
+          "expected": null,
+          "got": false,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S07",
+      "title": "placeholders and blanks (gold 05)",
+      "passed": true,
+      "rows": 30,
+      "columns": 6,
+      "numbers_checked": 22,
+      "numbers_matched": 22,
+      "hallucinated": [],
+      "figures_expected": 22,
+      "figures_found": 22,
+      "missing": [],
+      "dict_columns": 6,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "department"
+          ],
+          "got": [
+            "department"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [],
+          "got": [],
+          "ok": true
+        },
+        "trend": {
+          "expected": null,
+          "got": [],
+          "ok": true
+        },
+        "dates": {
+          "expected": null,
+          "got": false,
+          "ok": true
+        }
+      },
+      "unchecked_lines": [
+        "- remarks: most common values are Good performer (16.7%), On leave (16.7%), Needs training (16.7%)."
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "mixed scores (gold 10)",
+      "passed": true,
+      "rows": 30,
+      "columns": 4,
+      "numbers_checked": 14,
+      "numbers_matched": 14,
+      "hallucinated": [],
+      "figures_expected": 14,
+      "figures_found": 14,
+      "missing": [],
+      "dict_columns": 4,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "city",
+            "region"
+          ],
+          "got": [
+            "city",
+            "region"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [
+            "score"
+          ],
+          "got": [
+            "score"
+          ],
+          "ok": true
+        },
+        "trend": {
+          "expected": null,
+          "got": [],
+          "ok": true
+        },
+        "dates": {
+          "expected": null,
+          "got": false,
+          "ok": true
+        }
+      },
+      "unchecked_lines": [
+        "- tax: total 77.70, average 2.59, min 0.18, max 5.00."
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "small table with one outlier",
+      "passed": true,
+      "rows": 12,
+      "columns": 2,
+      "numbers_checked": 11,
+      "numbers_matched": 11,
+      "hallucinated": [],
+      "figures_expected": 11,
+      "figures_found": 11,
+      "missing": [],
+      "dict_columns": 2,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [
+            "product"
+          ],
+          "got": [
+            "product"
+          ],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [
+            "amount"
+          ],
+          "got": [
+            "amount"
+          ],
+          "ok": true
+        },
+        "trend": {
+          "expected": null,
+          "got": [],
+          "ok": true
+        },
+        "dates": {
+          "expected": null,
+          "got": false,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    },
+    {
+      "id": "S10",
+      "title": "60 distinct customers, two months",
+      "passed": true,
+      "rows": 60,
+      "columns": 3,
+      "numbers_checked": 14,
+      "numbers_matched": 14,
+      "hallucinated": [],
+      "figures_expected": 14,
+      "figures_found": 14,
+      "missing": [],
+      "dict_columns": 3,
+      "dict_failures": [],
+      "structure": {
+        "categories": {
+          "expected": [],
+          "got": [],
+          "ok": true
+        },
+        "outliers": {
+          "expected": [],
+          "got": [],
+          "ok": true
+        },
+        "trend": {
+          "expected": "amount",
+          "got": [
+            "amount"
+          ],
+          "ok": true
+        },
+        "dates": {
+          "expected": "order_date",
+          "got": true,
+          "ok": true
+        }
+      },
+      "unchecked_lines": []
+    }
+  ]
+}

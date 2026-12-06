@@ -110,3 +110,21 @@ python benchmarks/run_b2.py   # writes benchmarks/b2_results.json and b2_results
 - Checks per task: plan validity, engine output equals gold, delete gate matches the gold removal ratio, generated script run in a subprocess writes the same table.
 - 15 unsafe plans: each must be stopped by validation, the run, the delete gate or the script. The source file's SHA-256 is checked before and after.
 - Not measured (needs an LLM): first-attempt vs fix-loop, 3B vs 7B, free-form baseline, few-shot comparison.
+
+# B3 benchmark: Data Explainer summaries vs pandas (no LLM)
+
+Measures whether the explainer summary (`core/describe.py` `render()`) states only figures that pandas also gets, and whether the data dictionary is used correctly. No LLM is used; the summary is template-based.
+
+```
+python benchmarks/run_b3.py   # writes benchmarks/b3_results.json and b3_results.md
+```
+
+- 10 cases (S01–S10) in `benchmarks/b3_cases.py`: the B1 gold files `01`, `02`, `05`, `10`, the B2 `orders.csv` and `regions.csv` (read only), and two small in-memory tables (one outlier, many distinct values).
+- Truth is computed by pandas code in `b3_cases.truth()`. It does not call `core/describe.py`.
+- A number matches when it equals a pandas figure rounded to the decimals shown. A hallucinated figure is a number, date or period in the summary that matches no pandas figure. Dates and periods must match a pandas date or period exactly.
+- Recall (pandas figures found in the summary) is reported, not used as a pass rule.
+- Dictionary check: each column line must show the meaning and unit from the dictionary, or "no meaning recorded".
+- Structure check: the expected category, outlier, trend and date lines appear, and no others.
+- Columns outside the spec are listed as unchecked, not passed.
+- Input files are hashed before and after; the run fails if they change.
+- Not measured: the `compare()` function (v1.1 item, not wired to the UI); LLM-based summaries; wording quality.
