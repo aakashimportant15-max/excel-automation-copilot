@@ -69,3 +69,24 @@ autoclean.py 96%, report.py 84%.
 
 Other probe items that need no code change: duplicate header rename, `₹` dropped from names, and
 the probe crash on duplicate names were all probe-side issues and are either acceptable or handled by S1.
+
+## 6. Part B resolution
+
+Code changes are in commit `813464f`. Tests are in `tests/test_autoclean.py` (Week 2 section).
+
+| ID | Status | What changed | Notes |
+|---|---|---|---|
+| G1 | Fixed | `title_case_text` keeps mixed-case words (iPhone, eBay, McDonald's) and words in `text.keep_upper` (NY, UK, USA, GST, ...). Other all-caps words are title-cased. | Trade-off: an all-caps free-text word of 2-4 letters that is not in `keep_upper` is title-cased. |
+| G2 | Fixed | Whole-number text is converted only when the column name is quantity-like (`numeric_name_hints`). Otherwise it stays text and the skip is reported. | Code-like columns ("Ref") are not converted. |
+| G3 | Fixed | 0/1 text becomes Boolean only when the name is boolean-like (`boolean_name_hints`). Otherwise it stays text and the skip is reported. | Yes/no/Y/N still convert to Boolean. |
+| G4 | Decided | No separate `code` type. Code-pattern columns (letters and digits, no spaces) are already typed `id` by the profiler. `text.skip_types` stays `[id]`. | Test covers a code column that is not case-changed. |
+| G5 | Fixed | Tests for idempotency, the "File already clean." message, and undo after `auto_clean` through the engine. | |
+| G6 | Fixed | R6 without an ID column reports a skip message unless `near_duplicate_keys` is set. | Blueprint wording differs; the skip is the safer choice. |
+| G7 | Fixed | `mode` and `disabled_steps` are read from YAML. Unknown step codes raise `ValueError`. `steps` is only accepted in custom mode. `blank_row_col.drop` is honoured. | Custom mode ignores `disabled_steps`. |
+| G8 | Fixed | Skipped ID columns are reported with the reason. | |
+
+### Config keys added in Part B
+
+`mode`, `disabled_steps`, `blank_row_col.drop`, `near_duplicate_keys`, `numeric_name_hints`,
+`boolean_name_hints`, `text.keep_upper`. Defaults live in `core/config.py` and match `config/autoclean.yaml`.
+

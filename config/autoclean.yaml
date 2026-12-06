@@ -3,7 +3,7 @@ mode: safe                 # safe | standard | custom
 disabled_steps: []         # step codes to switch off, e.g. [S7] (safe/standard modes only)
 blank_row_col:
   drop: true               # S3
-near_duplicate_keys: []    # R6 compare columns; empty = all non-ID columns
+near_duplicate_keys: []    # R6 compare columns; empty = all non-ID columns (needs an ID column)
 numeric_name_hints: [qty, quantity, units, amount, amt, total, price, sales, revenue, cost, count, score, age, rate, value, salary, marks, balance, weight, stock]
 boolean_name_hints: [active, paid, flag, enabled, verified, approved, valid, done, is, has, yes, ok]
 text:
