@@ -17,9 +17,9 @@ What the engine guarantees today, with the code that enforces each point. Items 
 | Plans are checked before they run | Static validation (operation whitelist, argument checks); plans run on a copy | `core/engine.py`, `ops/transforms.py` |
 | Row deletes above 30% need confirmation | `preview` sets `needs_confirm`; `apply_plan` and `apply_auto_clean` raise `LargeDeleteError` (nothing committed) unless `confirm_large_delete=True`. Limit is `max_delete_ratio` in `config/autoclean.yaml` (0 < value ≤ 1). Counts only in the message. `run_plan` on its own does not check (it returns a result, it does not commit). | `core/engine.py`, `core/report.py`, `config/autoclean.yaml` (tests: `tests/test_delete_gate.py`) |
 | Undo for applied changes | `apply_plan` pushes the previous state to `History` (in memory, last 20 states) | `core/engine.py`, `core/history.py` |
-| No network access | No `socket`, `requests`, `urllib`, `http`, `subprocess`, or `os.system` imports in `core/` or `ops/` | grep, verified for Week 2 |
+| No network access | AST scan of `core/`, `app/` and `streamlit_app.py` finds no network, process, or `os.system`-style imports or calls; only `pandas`, `numpy`, `openpyxl`, `yaml`, `streamlit` are allowed as third-party imports. A full pipeline run with sockets blocked passes. | `scripts/verify_offline.py`, `tests/test_offline.py` |
 | No telemetry | No telemetry code in `core/` or `ops/` | grep, verified for Week 2 |
-| No eval or exec | No `eval(` or `exec(` in `core/` or `ops/` | grep, verified for Week 2 |
+| No eval or exec | AST scan rejects `eval`, `exec`, `compile` and `__import__` calls in `core/`, `app/` and `streamlit_app.py` | `scripts/verify_offline.py`, `tests/test_offline.py` |
 
 ## What is written to disk
 
@@ -34,4 +34,12 @@ What the engine guarantees today, with the code that enforces each point. Items 
 
 ## Verification
 
-Checks run for this document: grep of `core/` and `ops/` for network, telemetry, `eval`, and `exec`; `MAX_ROWS` in `core/io.py`; source-unchanged test in `tests/test_engine.py`; code reading of the rules above. Re-run the grep after each change to `core/` or `ops/`.
+Offline check (run after each change to `core/`, `app/` or `streamlit_app.py`):
+
+```
+python scripts/verify_offline.py
+```
+
+It prints counts and stage names only. It fails if the source scan finds a forbidden import or call, or if the pipeline (read, Auto Clean, preview, apply, undo, explain, summary, script text, export, workflow save and rerun) fails with sockets blocked. `tests/test_offline.py` also runs the generated cleaning script in a subprocess with sockets blocked, and checks that the blocker refuses sockets and name lookups.
+
+Other checks for this document: grep for `telemetry` in `core/`, `app/` and `streamlit_app.py` (none found); `MAX_ROWS` in `core/io.py`; source-unchanged test in `tests/test_engine.py`; code reading of the rules above.
