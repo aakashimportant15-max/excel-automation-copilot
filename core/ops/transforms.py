@@ -77,7 +77,7 @@ _OPS = {
 
 def filter_rows(df, p, ctx):
     col = _col(df, p["column"])
-    op = p["op"]
+    op = p["operator"]  # not "op": that key is the step name in a plan
     if op not in _OPS:
         raise ValueError(f"filter op must be one of {', '.join(_OPS)}")
     mask = _OPS[op](df[col], p["value"]).fillna(False).astype(bool)
@@ -247,7 +247,7 @@ SPECS: dict[str, OpSpec] = {
     "select_columns": OpSpec("select_columns", ("columns",), (), select_columns),
     "drop_columns": OpSpec("drop_columns", ("columns",), (), drop_columns),
     "rename_columns": OpSpec("rename_columns", ("mapping",), (), rename_columns),
-    "filter_rows": OpSpec("filter_rows", ("column", "op", "value"), (), filter_rows),
+    "filter_rows": OpSpec("filter_rows", ("column", "operator", "value"), (), filter_rows),
     "drop_duplicates": OpSpec("drop_duplicates", (), ("subset", "keep"), drop_duplicates),
     "fill_missing": OpSpec("fill_missing", ("column", "method"), ("value",), fill_missing),
     "drop_missing": OpSpec("drop_missing", (), ("columns",), drop_missing),

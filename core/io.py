@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import io
+import itertools
 from datetime import date
 from pathlib import Path
 
@@ -60,16 +62,20 @@ def _find_header(raw: pd.DataFrame) -> int:
     return 0
 
 
-def _read_csv(data: bytes) -> pd.DataFrame:
-    def read(**kwargs):
-        try:
-            return pd.read_csv(io.BytesIO(data), encoding="utf-8-sig", **kwargs)
-        except UnicodeDecodeError:
-            return pd.read_csv(io.BytesIO(data), encoding="latin-1", **kwargs)
+def _decode(data: bytes) -> str:
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("latin-1")
 
-    raw = read(header=None, nrows=HEADER_SCAN_ROWS, dtype=str)
+
+def _read_csv(data: bytes) -> pd.DataFrame:
+    text = _decode(data)
+    # The csv module scans the first rows; unlike pandas it accepts title lines with fewer fields.
+    scan = itertools.islice(csv.reader(io.StringIO(text)), HEADER_SCAN_ROWS)
+    raw = pd.DataFrame([[v if v != "" else None for v in row] for row in scan], dtype=object)
     header = _find_header(raw)
-    return read(header=0, skiprows=header) if header else read(header=0)
+    return pd.read_csv(io.StringIO(text), header=0, skiprows=header)
 
 
 def _read_excel(data: bytes) -> pd.DataFrame:

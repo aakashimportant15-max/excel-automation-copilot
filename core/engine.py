@@ -16,8 +16,10 @@ from core.ops.transforms import SPECS
 
 
 class PlanError(ValueError):
-    def __init__(self, step: int, op: str, message: str):
-        super().__init__(f"Step {step + 1} ({op}): {message}")
+    """step=None means the message already says where the problem is (plan validation)."""
+
+    def __init__(self, step: int | None, op: str, message: str):
+        super().__init__(message if step is None else f"Step {step + 1} ({op}): {message}")
         self.step = step
         self.op = op
         self.message = message
@@ -59,7 +61,7 @@ def run_plan(df: pd.DataFrame, plan: list[dict], tables: dict[str, pd.DataFrame]
     """Runs the steps in order on a copy. Returns (result_df, outputs). Raises PlanError on the first failure."""
     errors = validate_plan(plan)
     if errors:
-        raise PlanError(0, "plan", errors[0])
+        raise PlanError(None, "plan", errors[0])
     ctx: dict[str, Any] = {"tables": tables or {}, "outputs": {}}
     out = df.copy()
     for i, step in enumerate(plan):
