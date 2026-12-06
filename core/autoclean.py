@@ -237,9 +237,10 @@ def _unify_dates(df, types, cfg, report):
         if analysis.share < cfg["dates"]["min_ratio"]:
             report.skip(col, "mixed date formats; not converted")
             continue
-        parsed = pd.to_datetime(out[col], format="mixed", dayfirst=analysis.dayfirst, errors="coerce")
+        # Use the per-value parse from analyse_dates: re-parsing the column with one dayfirst flag
+        # would swap day and month in year-first values (2025-03-11 -> 2025-11-03).
         changed = int(out[col].notna().sum())
-        out[col] = parsed
+        out[col] = analysis.parsed.reindex(out.index)
         report.add("S6", changed, f"'{col}': {changed} date value(s) unified to a real date (YYYY-MM-DD)", col)
     return out
 

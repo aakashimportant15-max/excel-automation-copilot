@@ -60,6 +60,14 @@ def test_year_first_dates_keep_their_month_when_column_has_day_first_values():
     ]
 
 
+def test_auto_clean_keeps_year_first_month_when_column_has_day_first_values():
+    # Regression: the apply step re-parsed the whole column with one dayfirst flag.
+    df = pd.DataFrame({"Order Date": ["2025-03-11", "19/03/2025", "2025-05-04", "2025-02-06"]})
+    out, _ = auto_clean(df)
+    assert out["order_date"].dt.month.tolist() == [3, 3, 5, 2]
+    assert out["order_date"].dt.day.tolist() == [11, 19, 4, 6]
+
+
 def test_report_counts_rows_and_columns():
     _, report = auto_clean(messy())
     assert (report.rows_before, report.cols_before) == (4, 6)
