@@ -1,0 +1,59 @@
+{
+  "name": "09_excel_layout",
+  "input": "09_excel_layout.xlsx",
+  "gold": "gold/09_excel_layout.csv",
+  "description": "Excel sheet with a merged title and a blank row above the header, a blank unnamed column, a blank row in the data, rupee text revenue, real Excel dates and case-mixed regions.",
+  "rows_in": 31,
+  "rows_expected": 30,
+  "expected_types": {
+    "region": "text",
+    "revenue": "numeric",
+    "year": "numeric",
+    "order_date": "date",
+    "share": "numeric"
+  },
+  "issues": [
+    {
+      "type": "title_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 2,
+      "note": "merged title and blank row above the header"
+    },
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "region",
+      "count": 16,
+      "note": ""
+    },
+    {
+      "type": "text_number",
+      "expect": "fix",
+      "column": "revenue",
+      "count": 30,
+      "note": "rupee text numbers"
+    },
+    {
+      "type": "date_cells",
+      "expect": "keep",
+      "column": "order_date",
+      "count": 30,
+      "note": "real Excel dates stay dates"
+    },
+    {
+      "type": "blank_column",
+      "expect": "fix",
+      "column": null,
+      "count": 1,
+      "note": "column with no header and no values"
+    },
+    {
+      "type": "blank_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 1,
+      "note": ""
+    }
+  ]
+}

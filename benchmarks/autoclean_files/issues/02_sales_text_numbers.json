@@ -1,0 +1,52 @@
+{
+  "name": "02_sales_text_numbers",
+  "input": "02_sales_text_numbers.csv",
+  "gold": "gold/02_sales_text_numbers.csv",
+  "description": "Sales with rupee text amounts, placeholder tokens, mixed product casing and a product name whose capital letter must stay.",
+  "rows_in": 30,
+  "rows_expected": 30,
+  "expected_types": {
+    "order_id": "text",
+    "product": "text",
+    "qty": "numeric",
+    "unit_price": "numeric",
+    "total_amount": "numeric"
+  },
+  "issues": [
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "product",
+      "count": 20,
+      "note": ""
+    },
+    {
+      "type": "mixed_case_word",
+      "expect": "keep",
+      "column": "product",
+      "count": 5,
+      "note": "iPhone keeps its capital P"
+    },
+    {
+      "type": "text_number",
+      "expect": "fix",
+      "column": "unit_price",
+      "count": 24,
+      "note": "rupee text and plain text numbers"
+    },
+    {
+      "type": "text_number",
+      "expect": "fix",
+      "column": "total_amount",
+      "count": 29,
+      "note": "rupee text numbers"
+    },
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": null,
+      "count": 3,
+      "note": "NA in unit_price, - in total_amount, N/A in qty"
+    }
+  ]
+}

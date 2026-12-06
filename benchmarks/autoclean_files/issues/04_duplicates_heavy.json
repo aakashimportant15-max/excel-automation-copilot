@@ -1,0 +1,37 @@
+{
+  "name": "04_duplicates_heavy",
+  "input": "04_duplicates_heavy.csv",
+  "gold": "gold/04_duplicates_heavy.csv",
+  "description": "Exact duplicates, duplicates that appear only after case/space cleanup, and near-duplicates (same person, different ID) that must be suggested but not removed.",
+  "rows_in": 38,
+  "rows_expected": 28,
+  "expected_types": {
+    "customer_id": "text",
+    "name": "text",
+    "city": "text",
+    "phone": "text"
+  },
+  "issues": [
+    {
+      "type": "duplicate_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 8,
+      "note": "identical rows"
+    },
+    {
+      "type": "duplicate_after_normalisation",
+      "expect": "fix",
+      "column": null,
+      "count": 2,
+      "note": "same ID, name differs only by case and a trailing space"
+    },
+    {
+      "type": "near_duplicate",
+      "expect": "suggest",
+      "column": null,
+      "count": 2,
+      "note": "same name, city and phone with a different ID"
+    }
+  ]
+}

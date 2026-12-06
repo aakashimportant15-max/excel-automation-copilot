@@ -1,0 +1,31 @@
+customer_id,customer_name,city,email,active
+CU-1001,Ram Kumar,New Delhi,ram.kumar1@example.com,True
+CU-1002,Sita Devi,Mumbai,sita.devi2@example.com,True
+CU-1003,Amit Sharma,Pune,amit.sharma3@example.com,False
+CU-1004,Priya Patel,Chennai,priya.patel4@example.com,True
+cu-1005,Rahul Singh,Kolkata,rahul.singh5@example.com,True
+cu-1006,Neha Verma,NY,neha.verma6@example.com,False
+CU-1007,Vikram Reddy,Hyderabad,vikram.reddy7@example.com,True
+CU-1008,Anjali Iyer,Bengaluru,anjali.iyer8@example.com,False
+CU-1009,Suresh Das,New York,SURESH.DAS9@EXAMPLE.COM,True
+CU-1010,Kavya Gupta,New Delhi,kavya.gupta10@example.com,True
+CU-1011,Ram Devi,Mumbai,ram.devi11@example.com,False
+CU-1012,Sita Sharma,Pune,sita.sharma12@example.com,False
+cu-1013,Amit Patel,Chennai,amit.patel13@example.com,True
+CU-1014,Priya Singh,Kolkata,priya.singh14@example.com,True
+CU-1015,Rahul Verma,Jaipur,rahul.verma15@example.com,False
+cu-1016,Neha Reddy,Hyderabad,neha.reddy16@example.com,True
+cu-1017,Vikram Iyer,Bengaluru,VIKRAM.IYER17@EXAMPLE.COM,False
+CU-1018,Anjali Das,New York,anjali.das18@example.com,True
+CU-1019,Suresh Gupta,New Delhi,SURESH.GUPTA19@EXAMPLE.COM,True
+cu-1020,Kavya Kumar,Mumbai,kavya.kumar20@example.com,True
+CU-1021,Ram Sharma,Pune,ram.sharma21@example.com,False
+CU-1022,Sita Patel,Chennai,sita.patel22@example.com,True
+CU-1023,Amit Singh,Kolkata,amit.singh23@example.com,True
+CU-1024,Priya Verma,Jaipur,priya.verma24@example.com,True
+cu-1025,Rahul Reddy,Hyderabad,rahul.reddy25@example.com,True
+CU-1026,Neha Iyer,Bengaluru,neha.iyer26@example.com,False
+cu-1027,Vikram Das,New York,vikram.das27@example.com,True
+CU-1028,Anjali Gupta,New Delhi,anjali.gupta28@example.com,False
+CU-1029,Suresh Kumar,Mumbai,suresh.kumar29@example.com,True
+CU-1030,Kavya Devi,Pune,kavya.devi30@example.com,True

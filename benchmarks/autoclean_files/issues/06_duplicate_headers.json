@@ -1,0 +1,45 @@
+{
+  "name": "06_duplicate_headers",
+  "input": "06_duplicate_headers.csv",
+  "gold": "gold/06_duplicate_headers.csv",
+  "description": "Two columns named Phone and two named Amount. Phone numbers are 10-digit text and must stay text.",
+  "rows_in": 30,
+  "rows_expected": 30,
+  "expected_types": {
+    "supplier": "text",
+    "phone": "text",
+    "phone_2": "text",
+    "amount": "numeric",
+    "amount_2": "numeric"
+  },
+  "issues": [
+    {
+      "type": "duplicate_header",
+      "expect": "fix",
+      "column": "phone_2, amount_2",
+      "count": 2,
+      "note": "second Phone and Amount get _2 suffix"
+    },
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "supplier",
+      "count": 8,
+      "note": ""
+    },
+    {
+      "type": "phone_as_text",
+      "expect": "keep",
+      "column": "phone",
+      "count": 60,
+      "note": "10-digit numbers must stay text (phone and phone_2)"
+    },
+    {
+      "type": "text_number",
+      "expect": "fix",
+      "column": "amount",
+      "count": 30,
+      "note": "rupee text numbers"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "08_booleans_flags",
+  "input": "08_booleans_flags.csv",
+  "gold": "gold/08_booleans_flags.csv",
+  "description": "Yes/no-style flags with many spellings, a 0/1 column that is not a flag and must stay text, and placeholders inside boolean columns.",
+  "rows_in": 30,
+  "rows_expected": 30,
+  "expected_types": {
+    "active": "boolean",
+    "paid": "boolean",
+    "is_verified": "boolean",
+    "level": "text",
+    "has_discount": "boolean"
+  },
+  "issues": [
+    {
+      "type": "boolean_variants",
+      "expect": "fix",
+      "column": "active",
+      "count": 30,
+      "note": "1/0 and true/false spellings"
+    },
+    {
+      "type": "boolean_variants",
+      "expect": "fix",
+      "column": "paid",
+      "count": 30,
+      "note": "Y/N"
+    },
+    {
+      "type": "boolean_variants",
+      "expect": "fix",
+      "column": "is_verified",
+      "count": 30,
+      "note": "TRUE/FALSE"
+    },
+    {
+      "type": "boolean_variants",
+      "expect": "fix",
+      "column": "has_discount",
+      "count": 27,
+      "note": "yes/no"
+    },
+    {
+      "type": "boolean_0_1_text",
+      "expect": "keep",
+      "column": "level",
+      "count": 28,
+      "note": "0/1 in a non-flag column stays text"
+    },
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": "level",
+      "count": 2,
+      "note": ""
+    },
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": "has_discount",
+      "count": 3,
+      "note": ""
+    }
+  ]
+}

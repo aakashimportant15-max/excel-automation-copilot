@@ -1,0 +1,36 @@
+Customer ID,Customer Name,City,Email,Active
+CU-1001,Ram Kumar,NEW DELHI,ram.kumar1@example.com,yes
+CU-1002,Sita Devi,MUMBAI,sita.devi2@example.com,yes
+CU-1003,amit sharma,PUNE,amit.sharma3@example.com,FALSE
+CU-1003,amit sharma,PUNE,amit.sharma3@example.com,FALSE
+CU-1004,Priya Patel,CHENNAI,priya.patel4@example.com,yes
+cu-1005,Rahul Singh,kolkata,rahul.singh5@example.com,yes
+,,,,
+cu-1006,  Neha   Verma ,NY,neha.verma6@example.com,no
+cu-1006,  Neha   Verma ,NY,neha.verma6@example.com,no
+CU-1007,vikram reddy,hyderabad,vikram.reddy7@example.com,1
+CU-1008,ANJALI IYER,bengaluru,anjali.iyer8@example.com,FALSE
+CU-1009,  Suresh   Das ,New York,SURESH.DAS9@EXAMPLE.COM,1
+CU-1010,Kavya Gupta,New Delhi,kavya.gupta10@example.com,yes
+CU-1011,ram devi,Mumbai,ram.devi11@example.com,no
+CU-1012,Sita Sharma,Pune,sita.sharma12@example.com,FALSE
+cu-1013,amit patel,Chennai,amit.patel13@example.com,Y
+cu-1013,amit patel,Chennai,amit.patel13@example.com,Y
+CU-1014,Priya Singh,Kolkata,priya.singh14@example.com,yes
+CU-1015,Rahul Verma,Jaipur,rahul.verma15@example.com,no
+cu-1016,Neha Reddy,Hyderabad,neha.reddy16@example.com,TRUE
+cu-1017,Vikram Iyer,Bengaluru,VIKRAM.IYER17@EXAMPLE.COM,no
+CU-1018,anjali das,New York,anjali.das18@example.com,1
+CU-1019,SURESH GUPTA,New Delhi,SURESH.GUPTA19@EXAMPLE.COM,yes
+cu-1020,Kavya Kumar,Mumbai,kavya.kumar20@example.com,yes
+CU-1021,  Ram   Sharma ,Pune,ram.sharma21@example.com,N
+CU-1022,Sita Patel,Chennai,sita.patel22@example.com,TRUE
+CU-1023,Amit Singh,Kolkata,amit.singh23@example.com,1
+CU-1024,PRIYA VERMA,Jaipur,priya.verma24@example.com,yes
+cu-1025,Rahul Reddy,Hyderabad,rahul.reddy25@example.com,yes
+CU-1026,NEHA IYER,Bengaluru,neha.iyer26@example.com,no
+cu-1027,Vikram Das,New York,vikram.das27@example.com,yes
+CU-1028,ANJALI GUPTA,New Delhi,anjali.gupta28@example.com,FALSE
+CU-1029,  Suresh   Kumar ,Mumbai,suresh.kumar29@example.com,1
+CU-1030,KAVYA DEVI,Pune,kavya.devi30@example.com,1
+,,,,

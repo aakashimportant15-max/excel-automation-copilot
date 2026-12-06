@@ -1,0 +1,31 @@
+employee_code,name,department,salary,remarks,age
+EMP100,Ram Kumar,Sales,70000,,26
+EMP101,Sita Devi,,95500,,51
+EMP102,Amit Sharma,Operations,57500,,54
+EMP103,Priya Patel,HR,75000,,24
+EMP104,Rahul Singh,IT,,,23
+EMP105,Neha Verma,Sales,25000,,38
+EMP106,Vikram Reddy,,117500,,56
+EMP107,Anjali Iyer,Operations,65000,,58
+EMP108,Suresh Das,HR,54000,,37
+EMP109,Kavya Gupta,IT,,,37
+EMP110,Ram Devi,Sales,96500,,45
+EMP111,Sita Sharma,,101500,,43
+EMP112,Amit Patel,Operations,55500,,24
+EMP113,Priya Singh,HR,67500,,28
+EMP114,Rahul Verma,IT,,,46
+EMP115,Neha Reddy,Sales,37000,,36
+EMP116,Vikram Iyer,,52500,,52
+EMP117,Anjali Das,Operations,78000,,44
+EMP118,Suresh Gupta,HR,55500,,57
+EMP119,Kavya Kumar,IT,70500,,
+EMP120,Ram Sharma,Sales,86500,,41
+EMP121,Sita Patel,,58000,,55
+EMP122,Amit Singh,Operations,102500,,29
+EMP123,Priya Verma,HR,73500,,53
+EMP124,Rahul Reddy,IT,102000,Good performer,57
+EMP125,Neha Iyer,Sales,81500,On leave,22
+EMP126,Vikram Das,,95000,Needs training,27
+EMP127,Anjali Gupta,Operations,59000,Promoted,54
+EMP128,Suresh Kumar,HR,80500,Relocated,45
+EMP129,Kavya Devi,IT,102500,Probation,38

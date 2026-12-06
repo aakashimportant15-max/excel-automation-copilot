@@ -1,0 +1,51 @@
+{
+  "name": "10_scores_mixed",
+  "input": "10_scores_mixed.csv",
+  "gold": "gold/10_scores_mixed.csv",
+  "description": "Numeric outlier, a mixed percent/plain column that must be left alone, and two typos that must be suggested (not corrected).",
+  "rows_in": 30,
+  "rows_expected": 30,
+  "expected_types": {
+    "region": "text",
+    "score": "numeric",
+    "tax": "text",
+    "city": "text"
+  },
+  "issues": [
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "region",
+      "count": 5,
+      "note": ""
+    },
+    {
+      "type": "fuzzy_category",
+      "expect": "suggest",
+      "column": "region",
+      "count": 1,
+      "note": "Nortth vs North (R3 suggestion only)"
+    },
+    {
+      "type": "fuzzy_category",
+      "expect": "suggest",
+      "column": "city",
+      "count": 1,
+      "note": "Banglore vs Bangalore (R3 suggestion only)"
+    },
+    {
+      "type": "outlier",
+      "expect": "suggest",
+      "column": "score",
+      "count": 1,
+      "note": "9999 among 40-95 (R2 suggestion only)"
+    },
+    {
+      "type": "mixed_percent_plain",
+      "expect": "keep",
+      "column": "tax",
+      "count": 30,
+      "note": "18% and plain 5 mixed: column skipped, values unchanged"
+    }
+  ]
+}

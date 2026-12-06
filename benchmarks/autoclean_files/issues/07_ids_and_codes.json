@@ -1,0 +1,68 @@
+{
+  "name": "07_ids_and_codes",
+  "input": "07_ids_and_codes.csv",
+  "gold": "gold/07_ids_and_codes.csv",
+  "description": "Identifiers, SKUs, PIN codes with leading zeros, all-digit reference codes, emails and phone numbers. None of the code-like columns may change; Status is ordinary text and should be standardised.",
+  "rows_in": 30,
+  "rows_expected": 30,
+  "expected_types": {
+    "customer_id": "text",
+    "sku": "text",
+    "pin_code": "text",
+    "ref": "text",
+    "email": "text",
+    "status": "text",
+    "phone": "text"
+  },
+  "issues": [
+    {
+      "type": "id_case",
+      "expect": "keep",
+      "column": "customer_id",
+      "count": 20,
+      "note": "lower/mixed case IDs must not change"
+    },
+    {
+      "type": "sku_case",
+      "expect": "keep",
+      "column": "sku",
+      "count": 6,
+      "note": "lower-case SKUs must not change"
+    },
+    {
+      "type": "leading_zero_code",
+      "expect": "keep",
+      "column": "pin_code",
+      "count": 8,
+      "note": "leading zeros must survive"
+    },
+    {
+      "type": "numeric_code_text",
+      "expect": "keep",
+      "column": "ref",
+      "count": 30,
+      "note": "digit-only codes stay text (no numeric conversion)"
+    },
+    {
+      "type": "email_case",
+      "expect": "keep",
+      "column": "email",
+      "count": 7,
+      "note": ""
+    },
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "status",
+      "count": 17,
+      "note": ""
+    },
+    {
+      "type": "phone_as_text",
+      "expect": "keep",
+      "column": "phone",
+      "count": 30,
+      "note": "10-digit numbers must stay text"
+    }
+  ]
+}

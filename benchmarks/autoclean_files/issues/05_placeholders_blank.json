@@ -1,0 +1,74 @@
+{
+  "name": "05_placeholders_blank",
+  "input": "05_placeholders_blank.csv",
+  "gold": "gold/05_placeholders_blank.csv",
+  "description": "Placeholder tokens (NA, N/A, -, null, none, nan) in text and numeric columns, a column that is mostly empty, a column with only placeholders, and a blank row.",
+  "rows_in": 32,
+  "rows_expected": 30,
+  "expected_types": {
+    "employee_code": "text",
+    "name": "text",
+    "department": "text",
+    "salary": "numeric",
+    "remarks": "text",
+    "age": "numeric"
+  },
+  "issues": [
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": "department",
+      "count": 6,
+      "note": ""
+    },
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": "salary",
+      "count": 3,
+      "note": ""
+    },
+    {
+      "type": "text_number",
+      "expect": "fix",
+      "column": "salary",
+      "count": 27,
+      "note": "rupee text numbers"
+    },
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": "remarks",
+      "count": 24,
+      "note": "placeholder or empty cells"
+    },
+    {
+      "type": "placeholder",
+      "expect": "fix",
+      "column": "age",
+      "count": 1,
+      "note": ""
+    },
+    {
+      "type": "mostly_empty_column",
+      "expect": "suggest",
+      "column": "remarks",
+      "count": 1,
+      "note": "80% blank: R5 suggestion, not dropped"
+    },
+    {
+      "type": "blank_column",
+      "expect": "fix",
+      "column": "notes",
+      "count": 1,
+      "note": "only placeholders and empty cells"
+    },
+    {
+      "type": "blank_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 2,
+      "note": ""
+    }
+  ]
+}

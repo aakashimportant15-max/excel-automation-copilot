@@ -1,0 +1,36 @@
+{
+  "name": "03_dates_mixed",
+  "input": "03_dates_mixed.csv",
+  "gold": "gold/03_dates_mixed.csv",
+  "description": "Order dates in ISO, dd/mm/yyyy and dd-mm-yyyy; delivery dates that are ambiguous (both parts <= 12) and must not be guessed.",
+  "rows_in": 32,
+  "rows_expected": 30,
+  "expected_types": {
+    "order_date": "date",
+    "delivery_date": "text",
+    "customer": "text"
+  },
+  "issues": [
+    {
+      "type": "mixed_dates",
+      "expect": "fix",
+      "column": "order_date",
+      "count": 20,
+      "note": "dd/mm/yyyy and dd-mm-yyyy become ISO; ISO kept"
+    },
+    {
+      "type": "ambiguous_dates",
+      "expect": "suggest",
+      "column": "delivery_date",
+      "count": 30,
+      "note": "01/02/2025 style: never guessed; R4 suggestion"
+    },
+    {
+      "type": "blank_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 2,
+      "note": ""
+    }
+  ]
+}

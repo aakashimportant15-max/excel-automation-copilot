@@ -1,0 +1,80 @@
+{
+  "name": "01_customers_basic",
+  "input": "01_customers_basic.csv",
+  "gold": "gold/01_customers_basic.csv",
+  "description": "Customers with name and city casing, padded names, yes/no flags, duplicate rows and blank rows. Customer IDs are lower case in some rows and must not change.",
+  "rows_in": 35,
+  "rows_expected": 30,
+  "expected_types": {
+    "customer_id": "text",
+    "customer_name": "text",
+    "city": "text",
+    "email": "text",
+    "active": "boolean"
+  },
+  "issues": [
+    {
+      "type": "id_case",
+      "expect": "keep",
+      "column": "customer_id",
+      "count": 8,
+      "note": "lower-case IDs must not be changed"
+    },
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "customer_name",
+      "count": 11,
+      "note": ""
+    },
+    {
+      "type": "extra_spaces",
+      "expect": "fix",
+      "column": "customer_name",
+      "count": 4,
+      "note": "leading, trailing and doubled spaces"
+    },
+    {
+      "type": "case_mismatch",
+      "expect": "fix",
+      "column": "city",
+      "count": 7,
+      "note": ""
+    },
+    {
+      "type": "upper_abbreviation",
+      "expect": "keep",
+      "column": "city",
+      "count": 1,
+      "note": "NY must stay upper case"
+    },
+    {
+      "type": "email_case",
+      "expect": "keep",
+      "column": "email",
+      "count": 3,
+      "note": "emails are never case-changed"
+    },
+    {
+      "type": "boolean_variants",
+      "expect": "fix",
+      "column": "active",
+      "count": 30,
+      "note": "yes/Y/TRUE/1 and no/N/FALSE/0 become True/False"
+    },
+    {
+      "type": "duplicate_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 3,
+      "note": "exact duplicate rows"
+    },
+    {
+      "type": "blank_rows",
+      "expect": "fix",
+      "column": null,
+      "count": 2,
+      "note": ""
+    }
+  ]
+}
