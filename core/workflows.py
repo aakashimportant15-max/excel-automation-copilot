@@ -53,6 +53,7 @@ class Workflow:
     plan: list[dict]
     signature: dict[str, Any]
     dictionary: dict[str, dict[str, str]] = field(default_factory=dict)
+    auto_clean: bool = True
     path: Path | None = None
 
 
@@ -157,8 +158,11 @@ def _write_new(base: Path, base_slug: str, text: str) -> tuple[str, Path]:
 
 
 def save_workflow(name: str, plan: list[dict], source_df: pd.DataFrame,
-                  base_dir: str | Path | None = None, dictionary: dict | None = None) -> Workflow:
+                  base_dir: str | Path | None = None, dictionary: dict | None = None,
+                  auto_clean: bool = True) -> Workflow:
     """Validates the plan on the file it was built from, then writes a new workflow file."""
+    if not isinstance(auto_clean, bool):
+        raise WorkflowError("auto_clean must be true or false.")
     if not isinstance(name, str) or not 0 < len(name.strip()) <= MAX_NAME:
         raise WorkflowError(f"Name must be 1 to {MAX_NAME} characters.")
     name = name.strip()
@@ -175,7 +179,8 @@ def save_workflow(name: str, plan: list[dict], source_df: pd.DataFrame,
     run_plan(source_df, plan)  # the plan must work on the file it is saved from
     created = datetime.now(timezone.utc).isoformat(timespec="seconds")
     text = _dump({"format": FORMAT_VERSION, "name": name, "created": created,
-                  "plan": plan, "signature": signature_of(source_df), "dictionary": dictionary})
+                  "plan": plan, "signature": signature_of(source_df), "dictionary": dictionary,
+                  "auto_clean": auto_clean})
     slug, _ = _write_new(_base(base_dir), base_slug, text)
     return load_workflow(slug, base_dir)
 
@@ -195,8 +200,11 @@ def _from_dict(data: Any, slug: str, path: Path) -> Workflow:
         dictionary = clean_dictionary(data.get("dictionary", {}))
     except DictionaryError as exc:
         raise WorkflowError(f"Workflow '{slug}' has an invalid dictionary: {exc}") from exc
+    auto = data.get("auto_clean", True)
+    if not isinstance(auto, bool):
+        raise WorkflowError(f"Workflow '{slug}' has a damaged auto_clean flag.")
     return Workflow(slug=slug, name=name, created=created, plan=plan, signature=sig,
-                    dictionary=dictionary, path=path)
+                    dictionary=dictionary, auto_clean=auto, path=path)
 
 
 def load_workflow(slug: str, base_dir: str | Path | None = None) -> Workflow:

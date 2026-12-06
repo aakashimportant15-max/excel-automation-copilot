@@ -262,3 +262,29 @@ def test_invalid_dictionary_on_disk_is_refused_on_load(tmp_path):
     saved.path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(wf.WorkflowError, match="has an invalid dictionary"):
         wf.load_workflow("sales-clean", tmp_path)
+
+
+def test_auto_clean_flag_is_saved_and_loaded(tmp_path):
+    saved = wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path, auto_clean=False)
+    assert saved.auto_clean is False
+    assert wf.load_workflow("sales-clean", tmp_path).auto_clean is False
+
+
+def test_auto_clean_flag_defaults_to_on(tmp_path):
+    save(tmp_path)
+    assert wf.load_workflow("sales-clean", tmp_path).auto_clean is True
+
+
+def test_auto_clean_flag_must_be_a_bool(tmp_path):
+    with pytest.raises(wf.WorkflowError, match="auto_clean must be true or false"):
+        wf.save_workflow("Sales Clean", PLAN, sample(), base_dir=tmp_path, auto_clean="yes")
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_damaged_auto_clean_flag_on_disk_is_refused(tmp_path):
+    saved = save(tmp_path)
+    data = json.loads(saved.path.read_text(encoding="utf-8"))
+    data["auto_clean"] = "no"
+    saved.path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(wf.WorkflowError, match="damaged auto_clean flag"):
+        wf.load_workflow("sales-clean", tmp_path)
