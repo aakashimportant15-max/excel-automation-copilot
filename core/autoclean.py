@@ -336,8 +336,9 @@ def _suggest_near_duplicates(df, types, cfg, report):
             return
     near = int(df.duplicated(subset=key_cols, keep=False).sum() - df.duplicated(keep=False).sum())
     if near > 0:
-        report.suggest("R6", "", f"{near} row(s) look like near-duplicates (same {', '.join(key_cols)}, "
-                                 "different elsewhere)")
+        report.suggest("R6", "", f"{near} row(s) match on the compared columns ({', '.join(key_cols)}) "
+                                 "but are not exact duplicates. Only those columns were compared; "
+                                 "nothing removed.")
 
 
 def _suggest_outliers(series, col, factor, report):

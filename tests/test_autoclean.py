@@ -174,6 +174,19 @@ def test_standard_mode_suggests_near_duplicate_rows():
     assert any(s.code == "R6" for s in report.suggestions)
 
 
+def test_near_duplicate_message_names_only_the_compared_columns():  # fix c
+    df = pd.DataFrame({
+        "order_id": ["O1", "O2", "O3"],
+        "Name": ["Ram", "Ram", "Sita"],
+        "Qty": [5, 5, 2],
+    })
+    _, report = auto_clean(df, mode="standard")
+    (r6,) = [s for s in report.suggestions if s.code == "R6"]
+    assert r6.message.startswith("2 row(s) match on the compared columns (name, qty)")
+    assert "Only those columns were compared" in r6.message
+    assert "different elsewhere" not in r6.message
+
+
 def test_custom_mode_runs_only_chosen_steps():
     df = pd.DataFrame({"Customer Name": ["  x ", "x"], "Qty": [1, 1]})
     out, report = auto_clean(df, mode="custom", steps=["s4"])
