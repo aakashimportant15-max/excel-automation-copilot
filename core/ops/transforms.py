@@ -18,6 +18,9 @@ from core.text_utils import parse_bool, parse_number
 AGGS = ("sum", "mean", "count", "min", "max", "median")
 CASES = ("title", "upper", "lower", "trim")
 DTYPES = ("numeric", "int", "float", "text", "bool", "datetime")
+FILL_METHODS = ("value", "mean", "median", "mode")
+KEEPS = ("first", "last")
+JOINS = ("left", "inner")
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,9 @@ _OPS = {
 }
 
 
+OPERATORS = tuple(_OPS)
+
+
 def filter_rows(df, p, ctx):
     col = _col(df, p["column"])
     op = p["operator"]  # not "op": that key is the step name in a plan
@@ -87,7 +93,7 @@ def filter_rows(df, p, ctx):
 def drop_duplicates(df, p, ctx):
     subset = _cols(df, p["subset"], "subset") if p.get("subset") else None
     keep = p.get("keep", "first")
-    if keep not in ("first", "last"):
+    if keep not in KEEPS:
         raise ValueError("keep must be 'first' or 'last'")
     return df.drop_duplicates(subset=subset, keep=keep)
 
@@ -198,7 +204,7 @@ def merge(df, p, ctx):
     right = tables[right_name]
     on = p["on"]
     how = p.get("how", "left")
-    if how not in ("left", "inner"):
+    if how not in JOINS:
         raise ValueError("how must be 'left' or 'inner'")
     _cols(df, on if isinstance(on, list) else [on], "on")
     _cols(right, on if isinstance(on, list) else [on], "on (lookup table)")
