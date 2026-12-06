@@ -57,6 +57,12 @@ def test_blank_and_duplicate_headers_are_cleaned():
     assert all(str(c).strip() for c in df.columns)
 
 
+def test_repeated_headers_follow_file_order_not_pandas_suffix():
+    # Regression: pandas names the repeats 'Phone.1'; the file says 'phone' twice.
+    df = cio.read_table(b"Name,Phone,Phone,Amount,Amount\nA,1,2,3,4\n", "h.csv")
+    assert list(df.columns) == ["Name", "Phone", "Phone_2", "Amount", "Amount_2"]
+
+
 def test_size_cap_rejects_large_file():
     csv = b"a\n1\n2\n3\n"
     with pytest.raises(ValueError, match="limit"):

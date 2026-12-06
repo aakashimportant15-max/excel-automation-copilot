@@ -73,8 +73,8 @@ def _decode(data: bytes) -> str:
 def _read_csv(data: bytes) -> pd.DataFrame:
     text = _decode(data)
     # The csv module scans the first rows; unlike pandas it accepts title lines with fewer fields.
-    scan = itertools.islice(csv.reader(io.StringIO(text)), HEADER_SCAN_ROWS)
-    raw = pd.DataFrame([[v if v != "" else None for v in row] for row in scan], dtype=object)
+    rows = list(itertools.islice(csv.reader(io.StringIO(text)), HEADER_SCAN_ROWS))
+    raw = pd.DataFrame([[v if v != "" else None for v in row] for row in rows], dtype=object)
     header = _find_header(raw)
     # Read everything as text so pandas never drops leading zeros (phone, codes) or hides "NA".
     df = pd.read_csv(io.StringIO(text), header=0, skiprows=header, dtype=str,
@@ -83,6 +83,7 @@ def _read_csv(data: bytes) -> pd.DataFrame:
         values = df[col].dropna()
         if len(values) and values.str.fullmatch(_PLAIN_NUMBER).all():
             df[col] = pd.to_numeric(df[col])
+    df.columns = _fit_names(rows[header] if header < len(rows) else [], len(df.columns))
     return df
 
 
@@ -90,7 +91,17 @@ def _read_excel(data: bytes) -> pd.DataFrame:
     raw = pd.read_excel(io.BytesIO(data), sheet_name=0, header=None, nrows=HEADER_SCAN_ROWS)
     header = _find_header(raw)
     data = _unmerge_cells(data)
-    return pd.read_excel(io.BytesIO(data), sheet_name=0, header=header)
+    df = pd.read_excel(io.BytesIO(data), sheet_name=0, header=header)
+    head = pd.read_excel(io.BytesIO(data), sheet_name=0, header=None, nrows=header + 1)
+    df.columns = _fit_names(head.iloc[header].tolist() if len(head) > header else [], len(df.columns))
+    return df
+
+
+def _fit_names(row, width: int) -> list:
+    """Header names taken from the header row itself. pandas renames repeats to 'Phone.1', which
+    would turn into 'phone_1' instead of the 'phone_2' the user sees in the file."""
+    names = [None if v == "" else v for v in list(row)[:width]]
+    return names + [None] * (width - len(names))
 
 
 def _unmerge_cells(data: bytes) -> bytes:
@@ -117,6 +128,8 @@ def _unmerge_cells(data: bytes) -> bytes:
 def _clean_headers(columns) -> list[str]:
     names = []
     for i, col in enumerate(columns, start=1):
+        if isinstance(col, float) and col.is_integer():
+            col = int(col)  # Excel stores 2025 as 2025.0 when a column has blanks
         text = "" if col is None or (isinstance(col, float) and pd.isna(col)) else str(col).strip()
         names.append(text or f"column_{i}")
     return unique_names(names)
