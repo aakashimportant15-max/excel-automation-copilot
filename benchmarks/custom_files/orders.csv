@@ -1,0 +1,38 @@
+order_id,customer,region,product,category,order_date,quantity,unit_price,discount,status
+ORD-001,priya sharma,North,Phone Case,Accessories,2024-01-05,2,499,0.10,Delivered
+ORD-002,Rahul Verma,South,Wireless Earbuds,Electronics,2024-01-07,1,2499,,Delivered
+ORD-003,ANITA DESAI,East,Cotton Kurta,Clothing,2024-01-09,3,899,0.05,Returned
+ORD-004,  Vikram Singh ,West,Basmati Rice 5kg,Grocery,2024-01-12,2,650,,Delivered
+ORD-005,Meera Iyer,North,Smartphone,Electronics,2024-01-15,1,18999,0.15,Pending
+ORD-006,priya sharma,North,Phone Case,Accessories,2024-01-18,1,499,0.10,Delivered
+ORD-007,Arjun Patel,South,Running Shoes,Clothing,2024-01-20,1,2199,0.20,Delivered
+ORD-008,Sunita Rao,,Olive Oil 1L,Grocery,2024-01-22,4,540,,Cancelled
+ORD-009,Karan Mehta,East,Bluetooth Speaker,Electronics,2024-01-25,2,1499,0.10,Delivered
+ORD-010,Neha Gupta,West,Yoga Mat,Sports,2024-01-28,1,799,0.00,Delivered
+ORD-011,Rohit Das,North,Smartphone,Electronics,2024-02-01,1,18999,0.15,Delivered
+ORD-012,Pooja Nair,South,Cotton Kurta,Clothing,2024-02-03,2,899,,Returned
+ORD-013,Amit Kumar,East,Basmati Rice 5kg,Grocery,2024-02-05,5,650,0.05,Delivered
+ORD-014,Divya Joshi,West,Yoga Mat,Sports,2024-02-08,3,799,0.10,Pending
+ORD-015,Sanjay Mishra,North,Phone Case,Accessories,2024-02-10,,499,0.10,Delivered
+ORD-016,Kavya Reddy,South,Wireless Earbuds,Electronics,2024-02-12,2,2499,0.10,Delivered
+ORD-017,Manoj Tiwari,East,Running Shoes,Clothing,2024-02-14,1,2199,,Cancelled
+ORD-018,Lakshmi Iyer,West,Olive Oil 1L,Grocery,2024-02-16,6,540,0.05,Delivered
+ORD-019,Vivek Chopra,North,Bluetooth Speaker,Electronics,2024-02-19,1,1499,0.00,Delivered
+ORD-020,Anjali Sen,South,Cotton Kurta,Clothing,2024-02-21,4,899,0.15,Delivered
+ORD-021,Rahul Verma,South,Smartphone,Electronics,2024-02-23,1,18999,0.20,Pending
+ORD-022,Tara Bose,,Yoga Mat,Sports,2024-02-25,2,799,,Delivered
+ORD-023,Imran Khan,East,Phone Case,Accessories,2024-02-27,3,499,0.10,Returned
+ORD-024,Sneha Kapoor,West,Basmati Rice 5kg,Grocery,2024-03-02,2,650,,Delivered
+ORD-025,Deepak Yadav,North,Running Shoes,Clothing,2024-03-04,1,2199,0.10,Delivered
+ORD-026,Ritu Saxena,South,Bluetooth Speaker,Electronics,2024-03-06,2,1499,0.05,Delivered
+ORD-027,Nikhil Pandey,East,Olive Oil 1L,Grocery,2024-03-08,3,540,0.00,Pending
+ORD-028,Asha Menon,West,Cotton Kurta,Clothing,2024-03-10,1,899,0.10,Delivered
+ORD-029,Priya Sharma,North,Smartphone,Electronics,2024-03-12,1,18999,0.15,Delivered
+ORD-030,Gaurav Jain,South,Yoga Mat,Sports,2024-03-14,2,799,0.05,Cancelled
+ORD-031,Shalini Goyal,East,Wireless Earbuds,Electronics,2024-03-16,1,2499,,Delivered
+ORD-032,Harish Naidu,West,Running Shoes,Clothing,2024-03-18,2,2199,0.20,Delivered
+ORD-033,Meera Iyer,North,Basmati Rice 5kg,Grocery,2024-03-20,4,650,0.05,Delivered
+ORD-034,Faisal Ahmed,South,Phone Case,Accessories,2024-03-22,2,499,0.10,Delivered
+ORD-035,Ishita Roy,East,Cotton Kurta,Clothing,2024-03-24,1,899,,Returned
+ORD-036,Varun Bhatia,West,Smartphone,Electronics,2024-03-26,1,18999,0.10,Delivered
+ORD-010,Neha Gupta,West,Yoga Mat,Sports,2024-01-28,1,799,0.00,Delivered

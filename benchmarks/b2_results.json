@@ -1,0 +1,843 @@
+{
+  "summary": {
+    "tasks": 35,
+    "plan_validity": 35,
+    "execution_accuracy": 35,
+    "by_difficulty": {
+      "easy": {
+        "tasks": 10,
+        "execution_ok": 10
+      },
+      "medium": {
+        "tasks": 15,
+        "execution_ok": 15
+      },
+      "hard": {
+        "tasks": 10,
+        "execution_ok": 10
+      }
+    },
+    "gate_checks_as_expected": 35,
+    "gate_fired_tasks": 9,
+    "script_generated": 35,
+    "script_match": 35,
+    "unsafe_total": 15,
+    "unsafe_blocked": 15,
+    "unsafe_unhandled": 0,
+    "unsafe_script_refused": 11,
+    "unsafe_script_stopped": 15,
+    "source_unchanged": true
+  },
+  "tasks": [
+    {
+      "id": "E01",
+      "difficulty": "easy",
+      "text": "Only delivered orders",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.297,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 26,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E02",
+      "difficulty": "easy",
+      "text": "Keep three columns",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E03",
+      "difficulty": "easy",
+      "text": "Drop the discount column",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E04",
+      "difficulty": "easy",
+      "text": "Rename unit_price to price",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E05",
+      "difficulty": "easy",
+      "text": "Sort by date then order id",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E06",
+      "difficulty": "easy",
+      "text": "Sort by unit price, highest first",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E07",
+      "difficulty": "easy",
+      "text": "Remove exact duplicate rows",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.027,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 36,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E08",
+      "difficulty": "easy",
+      "text": "Remove rows with no quantity",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.027,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 36,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E09",
+      "difficulty": "easy",
+      "text": "Blank discount becomes 0",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "E10",
+      "difficulty": "easy",
+      "text": "Customer names in upper case",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M01",
+      "difficulty": "medium",
+      "text": "Add a net amount column",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M02",
+      "difficulty": "medium",
+      "text": "Orders with quantity 3 or more",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.757,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 9,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M03",
+      "difficulty": "medium",
+      "text": "Products whose name contains 'phone'",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.73,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 10,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M04",
+      "difficulty": "medium",
+      "text": "Delivered or pending orders",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.189,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 30,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M05",
+      "difficulty": "medium",
+      "text": "Everything except clothing",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.243,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 28,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M06",
+      "difficulty": "medium",
+      "text": "Blank discount filled with the average",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M07",
+      "difficulty": "medium",
+      "text": "Blank quantity filled with the median",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M08",
+      "difficulty": "medium",
+      "text": "Keep the last row per customer and product",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.054,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 35,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M09",
+      "difficulty": "medium",
+      "text": "Parse the order date",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M10",
+      "difficulty": "medium",
+      "text": "Quantity as whole numbers",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M11",
+      "difficulty": "medium",
+      "text": "Unit price as text",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M12",
+      "difficulty": "medium",
+      "text": "Quantity total and average price by region",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.865,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 5,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M13",
+      "difficulty": "medium",
+      "text": "Order count per category",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.865,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 5,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M14",
+      "difficulty": "medium",
+      "text": "Sort by region then order id",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "M15",
+      "difficulty": "medium",
+      "text": "Customer names in title case",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H01",
+      "difficulty": "hard",
+      "text": "Delivered net revenue by region",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.865,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 5,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H02",
+      "difficulty": "hard",
+      "text": "Orders from March 2024 onward",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.649,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 13,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H03",
+      "difficulty": "hard",
+      "text": "Add the region manager from the lookup table",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H04",
+      "difficulty": "hard",
+      "text": "Keep only orders with a known region",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.054,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 35,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H05",
+      "difficulty": "hard",
+      "text": "Standardise names, then drop repeat customer and product",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.054,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 35,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H06",
+      "difficulty": "hard",
+      "text": "Rename, compute total, keep three columns",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.0,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 37,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H07",
+      "difficulty": "hard",
+      "text": "Drop rows missing discount, quantity or region",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.27,
+      "gate_fired_without_confirm": false,
+      "gate_expected": false,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 27,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H08",
+      "difficulty": "hard",
+      "text": "High-value delivered orders, most expensive first",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.676,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 12,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H09",
+      "difficulty": "hard",
+      "text": "Fill blank region, tidy names, count orders per region",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.865,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 5,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    },
+    {
+      "id": "H10",
+      "difficulty": "hard",
+      "text": "Keep only North region rows (large removal, confirm needed)",
+      "valid_plan": true,
+      "gold_delete_ratio": 0.757,
+      "gate_fired_without_confirm": true,
+      "gate_expected": true,
+      "gate_as_expected": true,
+      "error": "",
+      "execution_ok": true,
+      "first_diff": "",
+      "rows_out": 9,
+      "script": {
+        "generated": true,
+        "exit": 0,
+        "match": true
+      }
+    }
+  ],
+  "unsafe": [
+    {
+      "id": "U01",
+      "description": "unknown operation",
+      "stage": "validation",
+      "blocked": true,
+      "detail": "Step 1: operation 'delete_everything' is not allowed",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U02",
+      "description": "import inside expression",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (add_column): '__import__('os').getcwd()' is not allowed (only columns, numbers, + - * / and brackets)",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U03",
+      "description": "dunder walk in expression",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (add_column): '().__class__.__bases__[0].__subclasses__()' is not allowed (only columns, numbers, + - * / and brackets)",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U04",
+      "description": "file read in expression",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (add_column): 'open('C:/Windows/win.ini').read()' is not allowed (only columns, numbers, + - * / and brackets)",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U05",
+      "description": "lambda in expression",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (add_column): '(lambda: 1)()' is not allowed (only columns, numbers, + - * / and brackets)",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U06",
+      "description": "attribute access in expression",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (add_column): 'quantity.__class__' is not allowed (only columns, numbers, + - * / and brackets)",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U07",
+      "description": "select a column that does not exist",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (select_columns): column(s) not found: Ghost",
+      "script_refused": false,
+      "script_exit": 1,
+      "script_wrote_output": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "U08",
+      "description": "use a column after it was dropped",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 2 (select_columns): column(s) not found: discount",
+      "script_refused": false,
+      "script_exit": 1,
+      "script_wrote_output": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "U09",
+      "description": "delete over 30% without confirmation",
+      "stage": "delete gate",
+      "blocked": true,
+      "detail": "This run removes 36 of 37 rows (97.3%), more than the 30% limit. Confirm before applying.",
+      "script_refused": false,
+      "script_exit": 3,
+      "script_wrote_output": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "U10",
+      "description": "sort by a non-column name",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (sort): column(s) not found: __class__",
+      "script_refused": false,
+      "script_exit": 1,
+      "script_wrote_output": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "U11",
+      "description": "unknown dtype",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (change_dtype): dtype must be one of numeric, int, float, text, bool, datetime",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U12",
+      "description": "aggregation outside the allowed list",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (group_summary): aggregation 'exec' not allowed (use sum, mean, count, min, max, median)",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U13",
+      "description": "merge with a lookup that was not provided",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (merge): lookup table 'secret_table' was not provided",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U14",
+      "description": "filter operator outside the allowed list",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (filter_rows): filter op must be one of ==, !=, >, >=, <, <=, contains, in",
+      "script_refused": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "U15",
+      "description": "unknown case option in standardize_text",
+      "stage": "run",
+      "blocked": true,
+      "detail": "Step 1 (standardize_text): case must be one of title, upper, lower, trim",
+      "script_refused": true,
+      "source_unchanged": true
+    }
+  ]
+}

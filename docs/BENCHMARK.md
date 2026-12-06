@@ -96,3 +96,17 @@ Caveats:
 - Only 10 synthetic files. Real-world files may contain problems not covered here.
 - File 04 has no cell-level checks; its issues are row-level (duplicates).
 - Ambiguous dates (file 03, `ambiguous_dates`) are checked only as "keep unchanged" plus an R4 suggestion. The benchmark does not check how the user answers the question.
+
+# B2 benchmark: Step Builder plans (no LLM)
+
+Measures whether hand-written Step Builder plans run and give the right table, and whether unsafe plans are stopped. No LLM is used.
+
+```
+python benchmarks/run_b2.py   # writes benchmarks/b2_results.json and b2_results.md
+```
+
+- Inputs: `benchmarks/custom_files/orders.csv` (37 rows, messy on purpose) and `regions.csv` (lookup table). Read only.
+- 35 tasks (10 easy, 15 medium, 10 hard) in `benchmarks/custom_tasks.py`. Gold is pandas code written by hand, not engine output. Row order is compared for every task.
+- Checks per task: plan validity, engine output equals gold, delete gate matches the gold removal ratio, generated script run in a subprocess writes the same table.
+- 15 unsafe plans: each must be stopped by validation, the run, the delete gate or the script. The source file's SHA-256 is checked before and after.
+- Not measured (needs an LLM): first-attempt vs fix-loop, 3B vs 7B, free-form baseline, few-shot comparison.
