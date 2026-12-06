@@ -379,3 +379,12 @@ def test_phone_numbers_stay_id_and_unchanged():  # finding b
     # Yes/No values are booleans even though the name contains "phone".
     assert list(out["phone_service"]) == [True, False, True, False]
     assert not any(s.column == "phone" for s in report.actions)
+
+
+def test_dsl_acronym_kept_in_mixed_column():  # finding a
+    df = pd.DataFrame({
+        "Qty": [1, 2, 3, 4, 5],
+        "InternetService": ["DSL", "fiber optic", "No", "DSL", "cable tv"],
+    })
+    out, _ = auto_clean(df, mode="safe")
+    assert list(out["internet_service"]) == ["DSL", "Fiber Optic", "No", "DSL", "Cable Tv"]

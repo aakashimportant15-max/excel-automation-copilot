@@ -117,3 +117,10 @@ def test_unique_names_suffixes_repeats():
 
 def test_unique_names_never_clashes_with_existing_names():
     assert unique_names(["a", "a", "a_2"]) == ["a", "a_3", "a_2"]
+
+
+def test_default_keep_list_keeps_dsl_in_title_case():
+    from core.config import load_config
+    keep = load_config()["text"]["keep_upper"]
+    assert standardize_text_value("DSL", "title", keep) == "DSL"
+    assert standardize_text_value("DSL service", "title", keep) == "DSL Service"

@@ -13,7 +13,7 @@ DEFAULT_MAX_DELETE_RATIO = 0.30
 
 # Abbreviations kept in capitals by title-case (edit config/autoclean.yaml to add more)
 KEEP_UPPER = ("NY", "UK", "USA", "UAE", "EU", "US", "IT", "HR", "GST", "PAN", "KYC", "ATM", "ID",
-              "CEO", "CFO", "SKU", "UP", "MP", "TN", "KA", "DL", "MH", "GB")
+              "CEO", "CFO", "SKU", "UP", "MP", "TN", "KA", "DL", "MH", "GB", "DSL")
 
 DEFAULTS: dict = {
     "mode": "safe",                      # safe | standard | custom (used when auto_clean gets no mode)

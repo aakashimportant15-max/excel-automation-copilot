@@ -10,7 +10,7 @@ boolean_name_hints: [active, paid, flag, enabled, verified, approved, valid, don
 text:
   case: title              # title | upper | lower | none
   skip_types: [id]         # never change identifier/code columns
-  keep_upper: [NY, UK, USA, UAE, EU, US, IT, HR, GST, PAN, KYC, ATM, ID, CEO, CFO, SKU, UP, MP, TN, KA, DL, MH, GB]
+  keep_upper: [NY, UK, USA, UAE, EU, US, IT, HR, GST, PAN, KYC, ATM, ID, CEO, CFO, SKU, UP, MP, TN, KA, DL, MH, GB, DSL]
 numeric_conversion_min_ratio: 0.9
 dates:
   target_format: "%Y-%m-%d"
