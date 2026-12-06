@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+__pycache__/
+*.pyc
+.pytest_cache
+.coverage
+directory_tree.txt
+outputs/
+workflows/
+data/

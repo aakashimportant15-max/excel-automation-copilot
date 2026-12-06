@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    image: excel-automation-copilot:local
+    ports:
+      # Bound to this machine only; the app is not exposed to the network
+      - "127.0.0.1:8501:8501"
+    volumes:
+      # Saved workflows survive container restarts
+      - ./workflows:/app/workflows
+    restart: unless-stopped
